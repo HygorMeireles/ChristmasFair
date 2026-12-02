@@ -100,7 +100,13 @@
         </div>
 
         <div class="payment-step" data-cart-target="paymentState" hidden>
-          <div class="confirmed-order"><span>✓ <%= t("dashboard.order_confirmed") %></span><button type="button" data-action="cart#editOrder"><%= t("dashboard.edit_order") %></button></div>
+          <div class="confirmed-order">
+            <span>✓ <%= t("dashboard.order_confirmed") %></span>
+            <div class="operator-order-actions">
+              <button type="button" data-action="cart#editOrder"><%= t("dashboard.edit_order") %></button>
+              <button type="button" class="cancel-order-button" data-action="cart#cancelOrder" data-confirm-message="<%= t('dashboard.confirm_cancel_order') %>"><%= t("dashboard.cancel_order") %></button>
+            </div>
+          </div>
           <div class="payment-methods" aria-label="<%= t('dashboard.payment_method') %>">
             <button type="button" class="selected" data-cart-target="pixMethod" data-action="cart#selectPix"><%= t("dashboard.pix") %></button>
             <button type="button" data-cart-target="cashMethod" data-action="cart#selectCash"><%= t("dashboard.cash") %></button>

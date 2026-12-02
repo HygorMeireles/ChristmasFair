@@ -70,6 +70,8 @@ en:
     confirm_order: Confirm order
     order_confirmed: Order confirmed
     edit_order: Edit order
+    cancel_order: Cancel order
+    confirm_cancel_order: Cancel this order and clear every selected item?
     payment_method: Payment method
     cash: Cash
     pix: Pix

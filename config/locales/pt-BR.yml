@@ -77,6 +77,8 @@ pt-BR:
     confirm_order: Confirmar pedido
     order_confirmed: Pedido confirmado
     edit_order: Editar pedido
+    cancel_order: Cancelar pedido
+    confirm_cancel_order: Deseja cancelar este pedido e limpar todos os itens selecionados?
     payment_method: Forma de pagamento
     cash: Dinheiro
     pix: Pix

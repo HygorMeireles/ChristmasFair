@@ -80,14 +80,18 @@ export default class extends Controller {
     if (hasItems) {
       window.clearTimeout(this.showcaseTimer)
       this.showcaseActive = false
+    } else if (data.returnToShowcase) {
+      window.clearTimeout(this.showcaseTimer)
+      this.showcaseActive = true
     } else if (!this.showcaseActive) {
       this.scheduleShowcase()
     }
     this.render()
     if (enteringOrder) this.scrollCustomerToSummary()
+    if (data.returnToShowcase) this.scrollCustomerToTop()
   }
 
-  broadcastState() {
+  broadcastState(returnToShowcase = false) {
     if (this.displayOnlyValue || !this.displayChannel) return
 
     this.displayChannel.postMessage({
@@ -95,7 +99,8 @@ export default class extends Controller {
       cart: Object.fromEntries(this.cart),
       orderConfirmed: this.orderConfirmed,
       paymentMethod: this.paymentMethod,
-      cardChargeStarted: this.cardChargeStarted
+      cardChargeStarted: this.cardChargeStarted,
+      returnToShowcase
     })
   }
 
@@ -119,6 +124,20 @@ export default class extends Controller {
     this.broadcastState()
   }
 
+  cancelOrder(event) {
+    const message = event.currentTarget.dataset.confirmMessage
+    if (message && !window.confirm(message)) return
+
+    this.cart.clear()
+    this.orderConfirmed = false
+    this.paymentMethod = "pix"
+    this.cardChargeStarted = false
+    this.submitting = false
+    this.cashReceivedTarget.value = ""
+    this.render()
+    this.broadcastState(true)
+  }
+
   scheduleShowcase() {
     window.clearTimeout(this.showcaseTimer)
     this.showcaseTimer = window.setTimeout(() => {
@@ -140,6 +159,10 @@ export default class extends Controller {
     window.requestAnimationFrame(() => {
       this.element.querySelector(".order-checkout-card")?.scrollIntoView({ behavior: "smooth", block: "start" })
     })
+  }
+
+  scrollCustomerToTop() {
+    window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" }))
   }
 
   submitCheckout(event) {
