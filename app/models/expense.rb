@@ -12,6 +12,7 @@ class Expense < ApplicationRecord
   validates :incurred_on, presence: true
   validates :paid_on, presence: true, if: :paid?
   validates :notes, length: { maximum: 500 }
+  validates :purchaser_key, inclusion: { in: EventSetting::TEAM_NAME_FIELDS.map(&:to_s) }, allow_blank: true
 
   scope :paid, -> { where(status: "paid") }
   scope :pending, -> { where(status: "pending") }

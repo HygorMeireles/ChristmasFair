@@ -42,9 +42,10 @@ pt-BR:
     price_pending: A definir
     stock_pending: Estoque será configurado em breve
   dashboard:
-    page_title: Mister Wiz Christmas Fair
+    page_title: Merry Wizmas — Christmas Fair
     eyebrow: Uma experiência mágica de Natal
-    title: Christmas Fair
+    title: Merry Wizmas
+    event_badge: Evento Christmas Fair
     subtitle: Escolha as delícias, acompanhe o estoque animado e prepare o pedido do cliente.
     no_products: Os produtos ainda não foram preparados
     run_seeds: Execute a carga inicial do banco para criar o catálogo.
@@ -236,6 +237,9 @@ pt-BR:
     description: Descrição
     category: Categoria
     amount: Valor
+    purchaser: Quem fez a compra
+    purchaser_pending: A definir
+    purchased_by: "Compra feita por: %{name}"
     quantity: Quantidade
     unit_amount: Valor unitário
     discount: Desconto
@@ -329,16 +333,20 @@ pt-BR:
     updated: Taxas do Mercado Pago atualizadas.
     team_eyebrow: Equipe
     team_title: Participantes e responsáveis
-    team_explanation: Cadastre os nomes usados na nota interna de divisão dos lucros.
+    team_explanation: "Cadastre os sete participantes: três responsáveis pela preparação e quatro integrantes que ajudarão nas vendas."
     save_team: Salvar equipe
   profit_distribution:
     eyebrow: Nota interna
     title: Divisão estimada dos lucros
-    explanation: 70% do saldo líquido é dividido igualmente entre as seis pessoas. Os outros 30% remuneram quem preparou os brownies, o chocolate quente e a pescaria antes da feira.
+    explanation: 70% do saldo líquido é dividido igualmente entre as sete pessoas. Os outros 30% remuneram os três responsáveis pela preparação dos brownies, do chocolate quente e da pescaria.
     negative_balance: O evento ainda não possui lucro líquido positivo. Os valores abaixo permanecem zerados até que as vendas superem as despesas e taxas.
+    unassigned_expenses: "Há %{amount} em despesas sem comprador definido. Atribua essas compras para fechar os reembolsos."
     equal_pool: "Parcela igualitária — 70%: %{amount}"
     preparation_pool: "Bônus de preparação — 30%: %{amount}"
-    internal_note: Nota interna da equipe. O cálculo usa vendas confirmadas menos taxas do Mercado Pago e despesas marcadas como pagas. Reembolsos devem ser cadastrados como despesas antes da divisão final.
+    internal_note: Nota interna da equipe. O lucro usa vendas confirmadas menos taxas e despesas pagas. O total de cada pessoa soma sua parcela do lucro ao reembolso das compras registradas em seu nome.
+    profit_share: "Lucro: %{amount}"
+    reimbursement: "Reembolso: %{amount}"
+    total_to_receive: "Total: %{amount}"
     unnamed: Nome ainda não informado
     roles:
       brownie_lead_name: Responsável pelo brownie
@@ -347,6 +355,7 @@ pt-BR:
       member_four_name: Integrante 4
       member_five_name: Integrante 5
       member_six_name: Integrante 6
+      member_seven_name: Integrante 7
     role_descriptions:
       brownie_lead: Produção dos brownies · parcela igual + bônus
       hot_chocolate_lead: Produção do chocolate quente · parcela igual + bônus

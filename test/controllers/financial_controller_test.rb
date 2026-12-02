@@ -23,7 +23,8 @@ class FinancialControllerTest < ActionDispatch::IntegrationTest
       amount_cents: 400,
       incurred_on: Date.current,
       status: "paid",
-      paid_on: Date.current
+      paid_on: Date.current,
+      purchaser_key: "brownie_lead_name"
     )
     Expense.create!(
       description: "Decoration",
@@ -50,7 +51,8 @@ class FinancialControllerTest < ActionDispatch::IntegrationTest
     assert_select ".expense-list article", 2
     assert_select "details.expense-management", 1
     assert_select ".profit-distribution-card", 1
-    assert_select ".distribution-list article", 6
+    assert_select ".distribution-list article", 7
     assert_select ".distribution-total", text: "R$6,00"
+    assert_select ".distribution-list article:first-child", /Reembolso: R\$4,00/
   end
 end

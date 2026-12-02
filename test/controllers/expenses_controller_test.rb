@@ -10,6 +10,7 @@ class ExpensesControllerTest < ActionDispatch::IntegrationTest
           amount_brl: "80,50",
           incurred_on: Date.current,
           status: "paid",
+          purchaser_key: "brownie_lead_name",
           notes: "First batch"
         }
       }
@@ -17,6 +18,7 @@ class ExpensesControllerTest < ActionDispatch::IntegrationTest
 
     expense = Expense.last
     assert_equal 8_050, expense.amount_cents
+    assert_equal "brownie_lead_name", expense.purchaser_key
     assert_equal Date.current, expense.paid_on
     assert_redirected_to financial_url(locale: "pt-BR")
   end

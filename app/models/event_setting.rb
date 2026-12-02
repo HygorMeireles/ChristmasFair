@@ -1,7 +1,7 @@
 class EventSetting < ApplicationRecord
   TEAM_NAME_FIELDS = %i[
     brownie_lead_name hot_chocolate_lead_name fishing_lead_name
-    member_four_name member_five_name member_six_name
+    member_four_name member_five_name member_six_name member_seven_name
   ].freeze
 
   validates :mercado_pago_fee_basis_points, :debit_card_fee_basis_points, :credit_card_fee_basis_points,

@@ -1,7 +1,7 @@
 <section class="customer-showcase <%= local_assigns[:overlay] ? 'overlay-showcase' : '' %>" <%= 'data-cart-target="showcase"'.html_safe unless local_assigns[:overlay] %>>
   <div class="showcase-heading">
-    <%= image_tag "branding/originals/christmas-fair.jpeg", alt: "Mister Wiz Christmas Fair" %>
-    <div><span><%= t("display.showcase_eyebrow") %></span><h1><%= t("display.showcase_title") %></h1><p><%= t("display.showcase_message") %></p></div>
+    <%= image_tag "branding/originals/merry-wizmas.jpeg", alt: "Merry Wizmas" %>
+    <div><span class="showcase-event-mark"><%= image_tag "branding/originals/christmas-fair.jpeg", alt: "Christmas Fair" %><%= t("display.showcase_eyebrow") %></span><h1><%= t("display.showcase_title") %></h1><p><%= t("display.showcase_message") %></p></div>
   </div>
   <div class="showcase-products">
     <% products.each do |product| %>

@@ -16,7 +16,12 @@ class FinancialController < ApplicationController
     @cash_result_cents = @cash_sales_cents - @paid_expenses_cents
     @overall_balance_cents = @net_sales_cents - @paid_expenses_cents
     @event_setting = EventSetting.current
-    @profit_distribution = Financial::ProfitDistribution.new(profit_cents: @overall_balance_cents)
+    @reimbursements_by_member = Expense.paid.where.not(purchaser_key: [ nil, "" ]).group(:purchaser_key).sum(:amount_cents)
+    @unassigned_expenses_cents = Expense.paid.where(purchaser_key: [ nil, "" ]).sum(:amount_cents)
+    @profit_distribution = Financial::ProfitDistribution.new(
+      profit_cents: @overall_balance_cents,
+      reimbursements_by_member: @reimbursements_by_member
+    )
     costed_items = OrderItem.joins(:order).where(orders: { status: "paid" }, cost_complete: true)
     @costed_revenue_cents = costed_items.sum(:line_total_cents)
     @cost_of_goods_cents = costed_items.sum(:cost_cents)

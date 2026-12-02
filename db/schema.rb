@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_090001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -40,6 +40,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_090001) do
     t.string "member_four_name"
     t.string "member_five_name"
     t.string "member_six_name"
+    t.string "member_seven_name"
     t.check_constraint "credit_card_fee_basis_points >= 0 AND credit_card_fee_basis_points <= 10000", name: "event_settings_credit_card_fee_valid"
     t.check_constraint "debit_card_fee_basis_points >= 0 AND debit_card_fee_basis_points <= 10000", name: "event_settings_debit_card_fee_valid"
     t.check_constraint "mercado_pago_fee_basis_points >= 0 AND mercado_pago_fee_basis_points <= 10000", name: "event_settings_mercado_pago_fee_valid"
@@ -58,8 +59,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_090001) do
     t.integer "quantity", default: 1, null: false
     t.integer "unit_amount_cents", null: false
     t.integer "discount_cents", default: 0, null: false
+    t.string "purchaser_key"
     t.index ["category"], name: "index_expenses_on_category"
     t.index ["incurred_on"], name: "index_expenses_on_incurred_on"
+    t.index ["purchaser_key"], name: "index_expenses_on_purchaser_key"
     t.index ["status"], name: "index_expenses_on_status"
     t.check_constraint "amount_cents > 0", name: "expenses_amount_positive"
     t.check_constraint "discount_cents >= 0", name: "expenses_discount_nonnegative"

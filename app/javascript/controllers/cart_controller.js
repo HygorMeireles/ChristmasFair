@@ -75,13 +75,16 @@ export default class extends Controller {
     this.paymentMethod = data.paymentMethod
     this.cardChargeStarted = data.cardChargeStarted
     this.submitting = false
-    if (Array.from(this.cart.values()).some((quantity) => quantity > 0)) {
+    const hasItems = Array.from(this.cart.values()).some((quantity) => quantity > 0)
+    const enteringOrder = this.showcaseActive && hasItems
+    if (hasItems) {
       window.clearTimeout(this.showcaseTimer)
       this.showcaseActive = false
     } else if (!this.showcaseActive) {
       this.scheduleShowcase()
     }
     this.render()
+    if (enteringOrder) this.scrollCustomerToSummary()
   }
 
   broadcastState() {
@@ -131,6 +134,12 @@ export default class extends Controller {
     this.productStageTarget.hidden = this.showcaseActive
     this.checkoutPanelTarget.hidden = this.showcaseActive
     this.element.classList.toggle("showcase-active", this.showcaseActive)
+  }
+
+  scrollCustomerToSummary() {
+    window.requestAnimationFrame(() => {
+      this.element.querySelector(".order-checkout-card")?.scrollIntoView({ behavior: "smooth", block: "start" })
+    })
   }
 
   submitCheckout(event) {

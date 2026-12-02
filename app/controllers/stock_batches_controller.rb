@@ -7,7 +7,8 @@ class StockBatchesController < ApplicationController
       quantity: batch_params[:quantity],
       total_cost_brl: batch_params[:total_cost_brl],
       received_on: batch_params[:received_on],
-      register_expense: batch_params[:register_expense]
+      register_expense: batch_params[:register_expense],
+      purchaser_key: batch_params[:purchaser_key]
     )
 
     redirect_to products_path, notice: t("stock_batches.created")
@@ -18,6 +19,6 @@ class StockBatchesController < ApplicationController
   private
 
   def batch_params
-    params.require(:stock_batch).permit(:description, :quantity, :total_cost_brl, :received_on, :register_expense)
+    params.require(:stock_batch).permit(:description, :quantity, :total_cost_brl, :received_on, :register_expense, :purchaser_key)
   end
 end

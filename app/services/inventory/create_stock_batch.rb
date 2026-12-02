@@ -2,17 +2,18 @@ module Inventory
   class CreateStockBatch
     class InvalidBatch < StandardError; end
 
-    def self.call(product:, description:, quantity:, total_cost_brl:, received_on:, register_expense:)
-      new(product:, description:, quantity:, total_cost_brl:, received_on:, register_expense:).call
+    def self.call(product:, description:, quantity:, total_cost_brl:, received_on:, register_expense:, purchaser_key: nil)
+      new(product:, description:, quantity:, total_cost_brl:, received_on:, register_expense:, purchaser_key:).call
     end
 
-    def initialize(product:, description:, quantity:, total_cost_brl:, received_on:, register_expense:)
+    def initialize(product:, description:, quantity:, total_cost_brl:, received_on:, register_expense:, purchaser_key: nil)
       @product = product
       @description = description.to_s.strip
       @quantity = Integer(quantity, exception: false)
       @total_cost_cents = parse_money(total_cost_brl)
       @received_on = Date.parse(received_on.to_s)
       @register_expense = ActiveModel::Type::Boolean.new.cast(register_expense)
+      @purchaser_key = purchaser_key.presence
     rescue ArgumentError
       raise InvalidBatch, I18n.t("stock_batches.invalid_values")
     end
@@ -50,7 +51,7 @@ module Inventory
 
     private
 
-    attr_reader :product, :description, :quantity, :total_cost_cents, :received_on, :register_expense
+    attr_reader :product, :description, :quantity, :total_cost_cents, :received_on, :register_expense, :purchaser_key
 
     def parse_money(value)
       normalized = value.to_s.strip.gsub(/\s+/, "").tr(",", ".")
@@ -67,6 +68,7 @@ module Inventory
         incurred_on: received_on,
         status: "paid",
         paid_on: received_on,
+        purchaser_key:,
         notes: I18n.t("stock_batches.expense_note", product: product.localized_name)
       )
     end

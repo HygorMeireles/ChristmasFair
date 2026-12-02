@@ -35,9 +35,10 @@ en:
     price_pending: To be defined
     stock_pending: Stock will be configured soon
   dashboard:
-    page_title: Mister Wiz Christmas Fair
+    page_title: Merry Wizmas — Christmas Fair
     eyebrow: A magical Christmas experience
-    title: Christmas Fair
+    title: Merry Wizmas
+    event_badge: Christmas Fair event
     subtitle: Pick the treats, follow the animated stock and prepare the customer's order.
     no_products: Products are not ready yet
     run_seeds: Run the database seeds to create the initial catalog.
@@ -229,6 +230,9 @@ en:
     description: Description
     category: Category
     amount: Amount
+    purchaser: Who made the purchase
+    purchaser_pending: To be defined
+    purchased_by: "Purchased by: %{name}"
     quantity: Quantity
     unit_amount: Unit amount
     discount: Discount
@@ -322,16 +326,20 @@ en:
     updated: Mercado Pago fees updated.
     team_eyebrow: Team
     team_title: Participants and responsibilities
-    team_explanation: Enter the names used in the internal profit distribution note.
+    team_explanation: "Enter all seven participants: three preparation leads and four members who will help with sales."
     save_team: Save team
   profit_distribution:
     eyebrow: Internal note
     title: Estimated profit distribution
-    explanation: 70% of net profit is divided equally among the six members. The other 30% rewards those who prepared the brownies, hot chocolate and fishing game before the fair.
+    explanation: 70% of net profit is divided equally among all seven members. The other 30% rewards the three people responsible for preparing the brownies, hot chocolate and fishing game.
     negative_balance: The event does not have a positive net profit yet. Values remain at zero until sales exceed expenses and fees.
+    unassigned_expenses: "%{amount} in expenses has no purchaser assigned. Assign these purchases to complete the reimbursements."
     equal_pool: "Equal pool — 70%: %{amount}"
     preparation_pool: "Preparation bonus — 30%: %{amount}"
-    internal_note: Internal team note. The calculation uses confirmed sales minus Mercado Pago fees and expenses marked as paid. Reimbursements must be recorded as expenses before the final distribution.
+    internal_note: Internal team note. Profit uses confirmed sales minus fees and paid expenses. Each person's total combines their profit share with reimbursement for purchases recorded in their name.
+    profit_share: "Profit: %{amount}"
+    reimbursement: "Reimbursement: %{amount}"
+    total_to_receive: "Total: %{amount}"
     unnamed: Name not provided yet
     roles:
       brownie_lead_name: Brownie lead
@@ -340,6 +348,7 @@ en:
       member_four_name: Member 4
       member_five_name: Member 5
       member_six_name: Member 6
+      member_seven_name: Member 7
     role_descriptions:
       brownie_lead: Brownie production · equal share + bonus
       hot_chocolate_lead: Hot chocolate production · equal share + bonus

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title><%= content_for(:title) || "Mister Wiz Christmas Fair" %></title>
+    <title><%= content_for(:title) || "Merry Wizmas — Christmas Fair" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="Christmas Fair">
@@ -28,10 +28,10 @@
         data-display-sync-url-value="<%= request.fullpath if controller_name.in?(%w[dashboard pix_checkouts]) %>">
     <div class="ambient-snow" aria-hidden="true"></div>
     <header class="site-header">
-      <%= link_to root_path, class: "brand-lockup", aria: { label: "Mister Wiz Christmas Fair" } do %>
-        <%= image_tag "branding/originals/mister-wiz-logo.png", class: "brand-logo", alt: "Mister Wiz" %>
+      <%= link_to root_path, class: "brand-lockup", aria: { label: "Merry Wizmas — Christmas Fair" } do %>
+        <%= image_tag "branding/originals/merry-wizmas.jpeg", class: "brand-logo", alt: "Merry Wizmas" %>
         <span class="brand-divider" aria-hidden="true"></span>
-        <span class="brand-event">Christmas Fair</span>
+        <span class="brand-event"><%= image_tag "branding/originals/christmas-fair.jpeg", class: "brand-event-logo", alt: "Christmas Fair" %><span>Christmas Fair</span></span>
       <% end %>
 
       <% if authenticated? %><nav class="header-actions" aria-label="<%= t('navigation.label') %>">
@@ -55,7 +55,7 @@
     <main><%= yield %></main>
 
     <footer class="site-footer">
-      <span>✦ Mister Wiz</span>
+      <span>✦ Merry Wizmas</span>
       <span><%= t("footer.date") %></span>
     </footer>
     <div class="customer-freeze-overlay" data-display-target="overlay" hidden>

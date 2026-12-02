@@ -24,7 +24,7 @@ class ExpensesController < ApplicationController
   def expense_params
     params.require(:expense).permit(
       :description, :category, :quantity, :unit_amount_brl, :discount_brl,
-      :amount_brl, :incurred_on, :status, :paid_on, :notes
+      :amount_brl, :incurred_on, :status, :paid_on, :notes, :purchaser_key
     )
   end
 

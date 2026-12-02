@@ -43,4 +43,20 @@ class ExpenseTest < ActiveSupport::TestCase
     assert_predicate expense, :valid?
     assert_equal 2_667, expense.amount_cents
   end
+
+
+  test "accepts only a member field as purchaser" do
+    expense = Expense.new(
+      description: "Ingredients",
+      category: "ingredients",
+      amount_cents: 1_000,
+      incurred_on: Date.current,
+      status: "pending",
+      purchaser_key: "unknown_member"
+    )
+
+    assert_not expense.valid?
+    expense.purchaser_key = "member_seven_name"
+    assert_predicate expense, :valid?
+  end
 end

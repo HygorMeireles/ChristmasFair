@@ -86,6 +86,7 @@
             <label><span><%= t("stock_batches.quantity") %></span><div class="input-suffix"><%= form.number_field :quantity, min: 1, required: true %><b><%= product.stock_unit %></b></div></label>
             <label><span><%= t("stock_batches.total_cost") %></span><div class="input-prefix"><b>R$</b><%= form.text_field :total_cost_brl, inputmode: "decimal", required: true, placeholder: "0,00" %></div></label>
             <label><span><%= t("stock_batches.received_on") %></span><%= form.date_field :received_on, value: Date.current, required: true %></label>
+            <label><span><%= t("financial.purchaser") %></span><%= form.select :purchaser_key, team_member_options(@event_setting), { include_blank: t("financial.purchaser_pending") } %></label>
             <label class="checkbox-field batch-expense-check"><%= form.check_box :register_expense, checked: true %><span><%= t("stock_batches.register_expense") %></span></label>
             <%= form.submit t("stock_batches.create"), class: "button batch-button" %>
           <% end %>

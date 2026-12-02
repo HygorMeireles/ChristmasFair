@@ -18,4 +18,14 @@ module ApplicationHelper
   def brownie_grid_rows(count)
     (count.to_f / brownie_grid_columns(count)).ceil.clamp(1, 8)
   end
+
+  def team_member_label(setting, field)
+    setting.public_send(field).presence || t("profit_distribution.roles.#{field}")
+  end
+
+  def team_member_options(setting)
+    EventSetting::TEAM_NAME_FIELDS.map do |field|
+      [ team_member_label(setting, field), field.to_s ]
+    end
+  end
 end
