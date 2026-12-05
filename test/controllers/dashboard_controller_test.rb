@@ -76,7 +76,9 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a sold-out product gets a red sold-out stamp and leaves the deals" do
-    EventSetting.current.update!(brownie_promo_enabled: true, brownie_promo_quantity: 2, brownie_promo_price_cents: 1_000, brownie_chocolate_combo_enabled: true)
+    products(:brownie).update!(price_cents: 600)
+    products(:hot_chocolate).update!(price_cents: 800)
+    EventSetting.current.update!(brownie_promo_enabled: true, brownie_promo_quantity: 2, brownie_promo_price_cents: 1_000, brownie_chocolate_combo_enabled: true, brownie_chocolate_combo_price_cents: 1_200)
     products(:brownie).update!(stock_quantity: 0)
 
     get root_url(customer_display: 1)
