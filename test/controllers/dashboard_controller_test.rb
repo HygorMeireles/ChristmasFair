@@ -24,7 +24,7 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_select "button[formaction=?]", card_checkouts_path(locale: "pt-BR"), text: "Pagamento aprovado"
     assert_select "form[data-action='submit->cart#submitCheckout']", 1
     assert_select "[data-cart-target='paymentState'][hidden]", 1
-    assert_select "a[href=?]", fishing_tickets_path(locale: "pt-BR"), text: "Pescaria"
+    assert_select "a[href=?]", fishing_tickets_path(locale: "pt-BR"), text: "Arremesso ao alvo"
     assert_select "a[href=?]", financial_path(locale: "pt-BR"), text: "Financeiro"
     assert_select "a[href=?][target='_blank']", root_path(customer_display: 1, locale: "pt-BR"), text: "Tela do cliente"
     assert_select "button[data-action='display#toggle']", text: "Modo vitrine"
@@ -47,7 +47,7 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_select ".customer-showcase[data-cart-target='showcase'] .product-visual", 3
     assert_select ".customer-showcase[data-cart-target='showcase'] .brownie-tray", 1
     assert_select ".customer-showcase[data-cart-target='showcase'] .thermos", 1
-    assert_select ".customer-showcase[data-cart-target='showcase'] .fishing-pond", 1
+    assert_select ".customer-showcase[data-cart-target='showcase'] img.target-game-image[alt='Arremesso ao Alvo']", 1
   end
 
   test "shows a dismissible payment result modal" do
