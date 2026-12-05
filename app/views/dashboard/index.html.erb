@@ -39,15 +39,12 @@
        data-cart-locale-value="<%= current_locale %>"
        data-cart-currency-value="BRL"
        data-cart-display-only-value="<%= customer_display? %>"
-       data-cart-brownie-promo-enabled-value="<%= @event_setting.brownie_promo_enabled? %>"
-       data-cart-brownie-promo-quantity-value="<%= @event_setting.brownie_promo_quantity %>"
-       data-cart-brownie-promo-price-value="<%= @event_setting.brownie_promo_price_cents %>"
+       data-cart-brownie-tiers-value="<%= @event_setting.brownie_promotion_tiers.map { |_code, quantity, price| { quantity:, price:, label: t("dashboard.brownie_offer", quantity:, price: money(price)) } }.to_json %>"
        data-cart-combo-enabled-value="<%= @event_setting.brownie_chocolate_combo_enabled? %>"
        data-cart-combo-price-value="<%= @event_setting.brownie_chocolate_combo_price_cents %>"
        data-cart-target-promo-enabled-value="<%= @event_setting.target_closing_promo_enabled? %>"
        data-cart-target-promo-quantity-value="<%= @event_setting.target_closing_promo_quantity %>"
        data-cart-target-promo-price-value="<%= @event_setting.target_closing_promo_price_cents %>"
-       data-cart-brownie-promo-label-value="<%= t('dashboard.promotions.brownie') %>"
        data-cart-combo-label-value="<%= t('dashboard.promotions.combo') %>"
        data-cart-target-promo-label-value="<%= t('dashboard.promotions.target') %>">
     <% if customer_display? %><%= render "shared/product_showcase", products: @products %><% end %>
@@ -57,9 +54,9 @@
         <button class="text-button" type="button" data-cart-target="clearButton" data-action="cart#clear"><%= t("dashboard.clear") %></button>
       </div>
 
-      <% if @event_setting.brownie_promo_enabled? || @event_setting.brownie_chocolate_combo_enabled? || @event_setting.target_closing_promo_enabled? %>
+      <% if @event_setting.brownie_promotion_tiers.any? || @event_setting.brownie_chocolate_combo_enabled? || @event_setting.target_closing_promo_enabled? %>
         <div class="active-promotions" aria-label="<%= t('dashboard.active_promotions') %>">
-          <% if @event_setting.brownie_promo_enabled? %><span><%= t("dashboard.brownie_offer", quantity: @event_setting.brownie_promo_quantity, price: money(@event_setting.brownie_promo_price_cents)) %></span><% end %>
+          <% @event_setting.brownie_promotion_tiers.each do |_code, quantity, price| %><span><%= t("dashboard.brownie_offer", quantity:, price: money(price)) %></span><% end %>
           <% if @event_setting.brownie_chocolate_combo_enabled? %><span><%= t("dashboard.combo_offer", price: money(@event_setting.brownie_chocolate_combo_price_cents)) %></span><% end %>
           <% if @event_setting.target_closing_promo_enabled? %><span><%= t("dashboard.target_offer", quantity: @event_setting.target_closing_promo_quantity, price: money(@event_setting.target_closing_promo_price_cents)) %></span><% end %>
         </div>

@@ -29,6 +29,32 @@ class Pricing::CalculateOrderTest < ActiveSupport::TestCase
     assert_equal %w[brownie_quantity], result.applied_promotions.pluck("code")
   end
 
+  test "combines two brownie tiers into the cheapest mix" do
+    @setting.update!(
+      brownie_promo_quantity: 2, brownie_promo_price_cents: 1_000,
+      brownie_promo_2_enabled: true, brownie_promo_2_quantity: 3, brownie_promo_2_price_cents: 1_200,
+      brownie_chocolate_combo_enabled: false
+    )
+    totals = (1..7).to_h do |count|
+      [ count, Pricing::CalculateOrder.call(products: Product.where(code: "brownie"), quantities: { brownie: count }, setting: @setting).total_cents ]
+    end
+
+    assert_equal({ 1 => 600, 2 => 1_000, 3 => 1_200, 4 => 1_800, 5 => 2_200, 6 => 2_400, 7 => 3_000 }, totals)
+
+    five = Pricing::CalculateOrder.call(products: Product.where(code: "brownie"), quantities: { brownie: 5 }, setting: @setting)
+    assert_equal [ [ "brownie_quantity", 1, 200 ], [ "brownie_quantity_2", 1, 600 ] ],
+      five.applied_promotions.map { |promotion| promotion.values_at("code", "count", "discount_cents") }
+  end
+
+  test "the second brownie tier works on its own" do
+    @setting.update!(brownie_promo_enabled: false, brownie_promo_2_enabled: true, brownie_promo_2_quantity: 3, brownie_promo_2_price_cents: 1_200)
+
+    result = Pricing::CalculateOrder.call(products: Product.where(code: "brownie"), quantities: { brownie: 3 }, setting: @setting)
+
+    assert_equal 1_200, result.total_cents
+    assert_equal %w[brownie_quantity_2], result.applied_promotions.pluck("code")
+  end
+
   test "records a manual discount and requires its reason" do
     result = Pricing::CalculateOrder.call(
       products: Product.where(code: "brownie"),

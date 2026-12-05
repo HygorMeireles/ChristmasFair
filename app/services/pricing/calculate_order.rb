@@ -68,18 +68,10 @@ module Pricing
           end
         end
 
-        remaining_brownies = brownie_quantity - combo_count
-        brownie_packs = promotion_pack_count(
-          enabled: setting.brownie_promo_enabled?,
-          quantity: setting.brownie_promo_quantity,
-          price: setting.brownie_promo_price_cents,
-          product_code: "brownie",
-          available: remaining_brownies
-        )
-        if brownie_packs.positive?
-          discount = brownie_packs * ((price_for("brownie") * setting.brownie_promo_quantity) - setting.brownie_promo_price_cents)
+        brownie_quantity_packs(brownie_quantity - combo_count).each do |code, quantity, price, packs|
+          discount = packs * ((price_for("brownie") * quantity) - price)
           total -= discount
-          promotions << promotion("brownie_quantity", brownie_packs, discount)
+          promotions << promotion(code, packs, discount)
         end
 
         target_packs = promotion_pack_count(
@@ -99,6 +91,33 @@ module Pricing
       end
 
       best
+    end
+
+    # Cheapest mix of brownie tiers (e.g. 2 for R$ 10 and 3 for R$ 12) for the
+    # brownies left after combos; returns [code, quantity, price, packs].
+    def brownie_quantity_packs(available)
+      return [] unless products.key?("brownie") && available.positive?
+
+      unit = price_for("brownie")
+      tiers = setting.brownie_promotion_tiers.select { |_code, quantity, price| price < unit * quantity }
+      return [] if tiers.empty?
+
+      best = [ [ 0, [ 0 ] * tiers.size ] ]
+      (1..available).each do |count|
+        cost, packs = best[count - 1]
+        candidate = [ cost + unit, packs ]
+        tiers.each_with_index do |(_code, quantity, price), index|
+          next if quantity > count
+
+          previous_cost, previous_packs = best[count - quantity]
+          next unless previous_cost + price < candidate.first
+
+          candidate = [ previous_cost + price, previous_packs.dup.tap { |list| list[index] += 1 } ]
+        end
+        best << candidate
+      end
+
+      tiers.zip(best.last.last).filter_map { |(code, quantity, price), packs| [ code, quantity, price, packs ] if packs.positive? }
     end
 
     def combo_available?

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_091001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_220000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -72,12 +72,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_091001) do
     t.boolean "brownie_promo_enabled", default: false, null: false
     t.integer "brownie_promo_quantity", default: 3, null: false
     t.integer "brownie_promo_price_cents", default: 1200, null: false
+    t.boolean "brownie_promo_2_enabled", default: false, null: false
+    t.integer "brownie_promo_2_quantity", default: 3, null: false
+    t.integer "brownie_promo_2_price_cents", default: 1200, null: false
     t.boolean "brownie_chocolate_combo_enabled", default: true, null: false
     t.integer "brownie_chocolate_combo_price_cents", default: 1200, null: false
     t.boolean "target_closing_promo_enabled", default: false, null: false
     t.integer "target_closing_promo_quantity", default: 2, null: false
     t.integer "target_closing_promo_price_cents", default: 2000, null: false
     t.check_constraint "brownie_chocolate_combo_price_cents >= 0", name: "event_settings_combo_price_nonnegative"
+    t.check_constraint "brownie_promo_2_price_cents >= 0", name: "event_settings_brownie_promo_2_price_nonnegative"
+    t.check_constraint "brownie_promo_2_quantity > 1", name: "event_settings_brownie_promo_2_quantity_positive"
     t.check_constraint "brownie_promo_price_cents >= 0", name: "event_settings_brownie_promo_price_nonnegative"
     t.check_constraint "brownie_promo_quantity > 1", name: "event_settings_brownie_promo_quantity_positive"
     t.check_constraint "credit_card_fee_basis_points >= 0 AND credit_card_fee_basis_points <= 10000", name: "event_settings_credit_card_fee_valid"

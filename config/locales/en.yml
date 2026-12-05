@@ -389,6 +389,7 @@ en:
     promotions_title: Configurable promotions
     promotions_explanation: Enable only the offers you want to advertise. The cashier automatically chooses the cheapest option without reusing items.
     brownie_promo: Brownies by quantity
+    brownie_promo_2: Brownies by quantity (2nd tier)
     combo_promo: Brownie + hot chocolate combo
     target_promo: Target toss closing promotion
     promo_quantity: Package quantity

@@ -396,6 +396,7 @@ pt-BR:
     promotions_title: Promoções parametrizáveis
     promotions_explanation: Ative apenas as ofertas que deseja anunciar. O caixa calcula automaticamente a opção mais barata sem reutilizar itens.
     brownie_promo: Brownies por quantidade
+    brownie_promo_2: Brownies por quantidade (2ª faixa)
     combo_promo: Combo brownie + chocolate
     target_promo: Promoção de encerramento do arremesso
     promo_quantity: Quantidade do pacote

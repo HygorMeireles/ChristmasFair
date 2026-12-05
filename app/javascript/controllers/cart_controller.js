@@ -4,10 +4,10 @@ export default class extends Controller {
   static targets = ["product", "quantity", "phone", "lockState", "readyState", "cartLines", "total", "quantityInput", "cashReceived", "change", "cashHint", "checkoutButton", "reviewState", "paymentState", "confirmOrderButton", "quantityButton", "clearButton", "cashMethod", "pixMethod", "debitMethod", "creditMethod", "cashPayment", "pixPayment", "cardPayment", "pixButton", "paymentMethodInput", "cardStartButton", "cardConfirmation", "cardConfirmButton", "cardChargeTotal", "cardInstructions", "customerPaymentTitle", "customerPaymentIcon", "customerPaymentTotal", "customerPaymentMessage", "showcase", "productStage", "checkoutPanel", "pricingBreakdown", "subtotal", "promotionDiscount", "manualDiscount", "manualDiscountRow", "promotionList", "finalTotalInput", "discountReason", "removeDiscount", "discountValidation"]
   static values = {
     locale: String, currency: String, displayOnly: Boolean,
-    browniePromoEnabled: Boolean, browniePromoQuantity: Number, browniePromoPrice: Number,
+    brownieTiers: Array,
     comboEnabled: Boolean, comboPrice: Number,
     targetPromoEnabled: Boolean, targetPromoQuantity: Number, targetPromoPrice: Number,
-    browniePromoLabel: String, comboLabel: String, targetPromoLabel: String
+    comboLabel: String, targetPromoLabel: String
   }
 
   connect() {
@@ -386,6 +386,29 @@ export default class extends Controller {
     if (availableLabel) availableLabel.textContent = availableLabel.dataset.template.replace("__AVAILABLE__", projectedServings)
   }
 
+  // Same cheapest mix of brownie tiers as Pricing::CalculateOrder on the server.
+  brownieTierPacks(available, unitPrice) {
+    const tiers = this.brownieTiersValue.filter((tier) => tier.quantity > 1 && tier.price > 0 && tier.price < unitPrice * tier.quantity)
+    if (available <= 0 || tiers.length === 0) return []
+
+    const best = [{ cost: 0, packs: tiers.map(() => 0) }]
+    for (let count = 1; count <= available; count += 1) {
+      let candidate = { cost: best[count - 1].cost + unitPrice, packs: best[count - 1].packs }
+      tiers.forEach((tier, index) => {
+        if (tier.quantity > count) return
+        const previous = best[count - tier.quantity]
+        if (previous.cost + tier.price < candidate.cost) {
+          const packs = [...previous.packs]
+          packs[index] += 1
+          candidate = { cost: previous.cost + tier.price, packs }
+        }
+      })
+      best.push(candidate)
+    }
+
+    return tiers.map((tier, index) => ({ tier, packs: best[available].packs[index] })).filter(({ packs }) => packs > 0)
+  }
+
   calculatePricing(subtotal) {
     const brownie = this.productFor("brownie")
     const chocolate = this.productFor("hot_chocolate")
@@ -409,14 +432,12 @@ export default class extends Controller {
         }
       }
 
-      const remainingBrownies = brownieQuantity - combos
-      if (this.browniePromoEnabledValue && brownie && this.browniePromoQuantityValue > 1) {
-        const packs = Math.floor(remainingBrownies / this.browniePromoQuantityValue)
-        const discount = packs * ((brownie.price * this.browniePromoQuantityValue) - this.browniePromoPriceValue)
-        if (packs > 0 && discount > 0) {
+      if (brownie) {
+        this.brownieTierPacks(brownieQuantity - combos, brownie.price).forEach(({ tier, packs }) => {
+          const discount = packs * ((brownie.price * tier.quantity) - tier.price)
           total -= discount
-          promotions.push({ label: this.browniePromoLabelValue, count: packs, discount })
-        }
+          promotions.push({ label: tier.label, count: packs, discount })
+        })
       }
 
       if (this.targetPromoEnabledValue && target && this.targetPromoQuantityValue > 1) {

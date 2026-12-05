@@ -32,6 +32,11 @@
       <label><span><%= t("event_settings.promo_price") %></span><div class="input-prefix"><b>R$</b><%= form.text_field :brownie_promo_price_brl, inputmode: "decimal", required: true %></div></label>
     </article>
     <article class="promotion-setting-row">
+      <label class="checkbox-field"><%= form.check_box :brownie_promo_2_enabled %><span><%= t("event_settings.brownie_promo_2") %></span></label>
+      <label><span><%= t("event_settings.promo_quantity") %></span><%= form.number_field :brownie_promo_2_quantity, min: 2, required: true %></label>
+      <label><span><%= t("event_settings.promo_price") %></span><div class="input-prefix"><b>R$</b><%= form.text_field :brownie_promo_2_price_brl, inputmode: "decimal", required: true %></div></label>
+    </article>
+    <article class="promotion-setting-row">
       <label class="checkbox-field"><%= form.check_box :brownie_chocolate_combo_enabled %><span><%= t("event_settings.combo_promo") %></span></label>
       <span class="promotion-fixed-quantity"><%= t("event_settings.combo_quantity") %></span>
       <label><span><%= t("event_settings.combo_price") %></span><div class="input-prefix"><b>R$</b><%= form.text_field :brownie_chocolate_combo_price_brl, inputmode: "decimal", required: true %></div></label>
