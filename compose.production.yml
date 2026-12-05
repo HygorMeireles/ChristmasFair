@@ -35,8 +35,11 @@ services:
       DATABASE_PORT: 5432
       SOLID_QUEUE_IN_PUMA: "true"
       CHRISTMAS_FAIR_OPERATOR_PASSWORD: ${CHRISTMAS_FAIR_OPERATOR_PASSWORD:-}
+    volumes:
+      - christmasfair_storage:/rails/storage
     ports:
       - "127.0.0.1:3004:80"
 
 volumes:
   christmasfair_postgres:
+  christmasfair_storage:
