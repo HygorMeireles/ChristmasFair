@@ -1,6 +1,6 @@
 <% content_for :title, t("pix.page_title") %>
 
-<section class="pix-page" data-controller="pix-status" data-pix-status-url-value="<%= status_pix_checkout_path(@attempt.public_token) %>">
+<section class="pix-page" data-controller="pix-status" data-pix-status-url-value="<%= status_pix_checkout_path(@attempt.public_token, customer_display: (customer_display? ? 1 : nil)) %>">
   <div class="pix-order-card">
     <span class="eyebrow"><%= t("pix.order_eyebrow") %></span>
     <h1><%= t("pix.order_title", number: @order.number) %></h1>

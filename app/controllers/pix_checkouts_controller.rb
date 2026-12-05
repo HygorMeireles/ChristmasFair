@@ -53,9 +53,12 @@ class PixCheckoutsController < ApplicationController
     PaymentAttempt.includes(order: :order_items).find_by!(public_token: params[:token])
   end
 
+  # A tela do cliente também acompanha o status do Pix: ao terminar, ela precisa
+  # continuar em modo cliente (vitrine), nunca abrir a tela do caixa.
   def payment_result_path(status)
-    return root_path(payment: "approved") if status == "approved"
-    return root_path(payment: status) if status.in?(%w[failed expired cancelled])
+    display = customer_display? ? 1 : nil
+    return root_path(payment: "approved", customer_display: display) if status == "approved"
+    return root_path(payment: status, customer_display: display) if status.in?(%w[failed expired cancelled])
 
     nil
   end

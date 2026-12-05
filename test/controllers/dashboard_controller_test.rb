@@ -66,6 +66,15 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_select "button[data-action='payment-modal#close']", 1
   end
 
+  test "customer display returns to the showcase after a payment" do
+    get root_url(payment: "approved", customer_display: 1)
+
+    assert_response :success
+    assert_select "body.customer-display-mode", 1
+    assert_select "dialog.payment-result-modal", 0
+    assert_select ".customer-showcase[data-cart-target='showcase']", 1
+  end
+
   test "shows a card payment confirmation modal" do
     get root_url(payment: "card_approved")
 

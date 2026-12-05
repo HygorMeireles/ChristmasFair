@@ -17,7 +17,9 @@ export default class extends Controller {
       if (response.ok) {
         const data = await response.json()
         if (data.redirect_url) {
-          window.location.assign(data.redirect_url)
+          const target = new URL(data.redirect_url, window.location.origin)
+          if (document.body.classList.contains("customer-display-mode")) target.searchParams.set("customer_display", "1")
+          window.location.assign(target)
           return
         }
       }
