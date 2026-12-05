@@ -33,6 +33,7 @@ en:
     showcase_message: Filled brownies, hot chocolate and Christmas target toss in a magical experience.
     showcase_stock: "Available: %{stock}"
     offers_title: Christmas deals
+    sold_out_message: All gone for today — thank you!
     brownie_offer: "%{quantity} brownies"
     combo_offer: Brownie + hot chocolate
     offer_saving: "save %{amount}"

@@ -64,7 +64,7 @@
 
       <div class="product-grid">
         <% @products.each do |product| %>
-          <article class="product-card product-<%= product.code.dasherize %>"
+          <article class="product-card product-<%= product.code.dasherize %> <%= "is-sold-out" if product.sold_out? %>"
                    data-cart-target="product"
                    data-code="<%= product.code %>"
                    data-name="<%= product.localized_name %>"
@@ -73,6 +73,7 @@
                    data-capacity="<%= product.capacity_quantity %>"
                    data-serving="<%= product.serving_size %>"
                    data-available="<%= product.configured_for_sale? ? product.available_servings : 0 %>">
+            <% if product.sold_out? %><span class="sold-out-stamp"><%= t("dashboard.sold_out") %></span><% end %>
             <div class="product-card-top">
               <span class="product-badge"><%= t("products.codes.#{product.code}") %></span>
               <strong class="customer-price"><span><%= t("dashboard.unit_price") %></span><%= product.configured_for_sale? ? money(product.price_cents) : t("display.price_pending") %></strong>

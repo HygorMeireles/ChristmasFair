@@ -33,6 +33,10 @@ class Product < ApplicationRecord
     self.price_cents = nil
   end
 
+  def sold_out?
+    configured_for_sale? && available_servings.zero?
+  end
+
   def available_servings
     available_stock_quantity / serving_size
   end

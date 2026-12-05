@@ -75,6 +75,18 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_select ".showcase-offer small", text: /economize R\$\s?6,00/
   end
 
+  test "a sold-out product gets a red sold-out stamp and leaves the deals" do
+    EventSetting.current.update!(brownie_promo_enabled: true, brownie_promo_quantity: 2, brownie_promo_price_cents: 1_000, brownie_chocolate_combo_enabled: true)
+    products(:brownie).update!(stock_quantity: 0)
+
+    get root_url(customer_display: 1)
+
+    assert_select ".showcase-product.brownie.is-sold-out .sold-out-stamp", text: "Esgotado"
+    assert_select ".product-card.product-brownie.is-sold-out .sold-out-stamp", text: "Esgotado"
+    assert_select ".showcase-product.hot-chocolate.is-sold-out", 0
+    assert_select ".showcase-offers", 0
+  end
+
   test "customer showcase hides the deals band when no deal is active" do
     EventSetting.current.update!(brownie_promo_enabled: false, brownie_promo_2_enabled: false, brownie_chocolate_combo_enabled: false)
 

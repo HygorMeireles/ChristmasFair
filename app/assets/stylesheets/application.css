@@ -508,6 +508,12 @@ main { width: min(1440px,calc(100% - 40px)); margin: 0 auto; padding: 28px 0 56p
 .showcase-offer strong { color: var(--wine); font: 800 clamp(30px,3.6vw,48px)/1 Georgia,serif; }
 .showcase-offer.combo strong { color: var(--gold); }
 .showcase-offer small { padding: 2px 10px; border-radius: 999px; color: white; background: var(--green-light); font-size: clamp(11px,1.1vw,14px); font-weight: 800; }
+.showcase-product, .product-card { position: relative; }
+.sold-out-stamp { position: absolute; z-index: 6; top: 34%; left: 50%; padding: .25em .9em; border: 4px solid var(--red); border-radius: 14px; color: white; background: rgba(201,36,51,.92); font: 900 clamp(26px,3.6vw,46px)/1 Georgia,serif; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; box-shadow: 0 0 0 4px rgba(255,255,255,.9), 0 14px 30px rgba(161,15,36,.35); transform: translate(-50%,-50%) rotate(-12deg); pointer-events: none; }
+.product-card .sold-out-stamp { top: 38%; font-size: clamp(22px,2.6vw,34px); }
+.is-sold-out .product-visual, .is-sold-out > strong, .is-sold-out .customer-price { opacity: .45; filter: grayscale(.6); }
+.is-sold-out > strong { text-decoration: line-through; text-decoration-thickness: 3px; }
+.showcase-product > small.sold-out-copy { color: var(--red); font-size: clamp(13px,1.4vw,18px); }
 .showcase-products { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; }
 .showcase-product { display: grid; justify-items: center; gap: 7px; padding: clamp(18px,3vw,34px); border-radius: 24px; text-align: center; background: white; box-shadow: 0 12px 30px rgba(56,35,54,.09); }
 .showcase-product::before { content: ""; width: 52px; height: 5px; border-radius: 999px; background: var(--purple); }

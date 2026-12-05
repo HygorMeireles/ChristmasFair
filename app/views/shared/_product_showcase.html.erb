@@ -4,10 +4,11 @@
     <div><span class="showcase-event-mark"><%= image_tag "branding/originals/christmas-fair.jpeg", alt: "Christmas Fair" %><%= t("display.showcase_eyebrow") %></span><h1><%= t("display.showcase_title") %></h1><p><%= t("display.showcase_message") %></p></div>
   </div>
   <% setting = EventSetting.current %>
-  <% prices = products.to_h { |product| [ product.code, product.price_cents.to_i ] } %>
+  <%# Produto esgotado sai das promoções da vitrine. %>
+  <% prices = products.reject(&:sold_out?).to_h { |product| [ product.code, product.price_cents.to_i ] } %>
   <% offers = setting.brownie_promotion_tiers.filter_map do |_code, quantity, price|
        regular = prices.fetch("brownie", 0) * quantity
-       { title: t("display.brownie_offer", quantity:), price:, saving: regular - price } if price < regular
+       { title: t("display.brownie_offer", quantity:), price:, saving: regular - price } if regular.positive? && price < regular
      end %>
   <% if setting.brownie_chocolate_combo_enabled? && prices.key?("brownie") && prices.key?("hot_chocolate") %>
     <% regular = prices["brownie"] + prices["hot_chocolate"] %>
@@ -29,12 +30,17 @@
   <% end %>
   <div class="showcase-products">
     <% products.each do |product| %>
-      <article class="showcase-product <%= product.code.dasherize %>">
+      <article class="showcase-product <%= product.code.dasherize %> <%= "is-sold-out" if product.sold_out? %>">
+        <% if product.sold_out? %><span class="sold-out-stamp"><%= t("dashboard.sold_out") %></span><% end %>
         <%= render "shared/product_visual", product: %>
         <h2><%= product.localized_name %></h2>
         <% if product.configured_for_sale? %>
           <strong><%= money(product.price_cents) %></strong>
-          <small><%= t("display.showcase_stock", stock: stock_label(product)) %></small>
+          <% if product.sold_out? %>
+            <small class="sold-out-copy"><%= t("display.sold_out_message") %></small>
+          <% else %>
+            <small><%= t("display.showcase_stock", stock: stock_label(product)) %></small>
+          <% end %>
         <% else %>
           <strong class="price-pending"><%= t("display.price_pending") %></strong>
           <small><%= t("display.stock_pending") %></small>

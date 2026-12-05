@@ -40,6 +40,7 @@ pt-BR:
     showcase_message: Brownie recheado, chocolate quente e arremesso ao alvo em uma experiência mágica de Natal.
     showcase_stock: "Disponível: %{stock}"
     offers_title: Promoções de Natal
+    sold_out_message: Acabou por hoje — obrigado!
     brownie_offer: "%{quantity} brownies"
     combo_offer: Brownie + chocolate quente
     offer_saving: "economize %{amount}"
