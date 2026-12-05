@@ -189,7 +189,7 @@ pt-BR:
     pending: Aguardando retirada
     delivered: Prêmios entregues
     empty_title: Nenhum ingresso vendido
-    empty_text: Os ingressos aparecerão aqui depois que uma venda da pescaria for confirmada.
+    empty_text: Os ingressos aparecerão aqui depois que uma venda do Arremesso ao Alvo for confirmada.
     ticket: Ingresso
     order: "Pedido #%{number}"
     mark_delivered: Entregar prêmio
