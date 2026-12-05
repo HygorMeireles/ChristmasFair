@@ -10,9 +10,37 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_091001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "active_storage_attachments", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "record_type", null: false
+    t.bigint "record_id", null: false
+    t.bigint "blob_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
+    t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
+  end
+
+  create_table "active_storage_blobs", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "filename", null: false
+    t.string "content_type"
+    t.text "metadata"
+    t.string "service_name", null: false
+    t.bigint "byte_size", null: false
+    t.string "checksum"
+    t.datetime "created_at", null: false
+    t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
+  end
+
+  create_table "active_storage_variant_records", force: :cascade do |t|
+    t.bigint "blob_id", null: false
+    t.string "variation_digest", null: false
+    t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
 
   create_table "cost_allocations", force: :cascade do |t|
     t.bigint "order_item_id", null: false
@@ -41,9 +69,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
     t.string "member_five_name"
     t.string "member_six_name"
     t.string "member_seven_name"
+    t.boolean "brownie_promo_enabled", default: false, null: false
+    t.integer "brownie_promo_quantity", default: 3, null: false
+    t.integer "brownie_promo_price_cents", default: 1200, null: false
+    t.boolean "brownie_chocolate_combo_enabled", default: true, null: false
+    t.integer "brownie_chocolate_combo_price_cents", default: 1200, null: false
+    t.boolean "target_closing_promo_enabled", default: false, null: false
+    t.integer "target_closing_promo_quantity", default: 2, null: false
+    t.integer "target_closing_promo_price_cents", default: 2000, null: false
+    t.check_constraint "brownie_chocolate_combo_price_cents >= 0", name: "event_settings_combo_price_nonnegative"
+    t.check_constraint "brownie_promo_price_cents >= 0", name: "event_settings_brownie_promo_price_nonnegative"
+    t.check_constraint "brownie_promo_quantity > 1", name: "event_settings_brownie_promo_quantity_positive"
     t.check_constraint "credit_card_fee_basis_points >= 0 AND credit_card_fee_basis_points <= 10000", name: "event_settings_credit_card_fee_valid"
     t.check_constraint "debit_card_fee_basis_points >= 0 AND debit_card_fee_basis_points <= 10000", name: "event_settings_debit_card_fee_valid"
     t.check_constraint "mercado_pago_fee_basis_points >= 0 AND mercado_pago_fee_basis_points <= 10000", name: "event_settings_mercado_pago_fee_valid"
+    t.check_constraint "target_closing_promo_price_cents >= 0", name: "event_settings_target_promo_price_nonnegative"
+    t.check_constraint "target_closing_promo_quantity > 1", name: "event_settings_target_promo_quantity_positive"
   end
 
   create_table "expenses", force: :cascade do |t|
@@ -60,9 +101,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
     t.integer "unit_amount_cents", null: false
     t.integer "discount_cents", default: 0, null: false
     t.string "purchaser_key"
+    t.bigint "receipt_id"
     t.index ["category"], name: "index_expenses_on_category"
     t.index ["incurred_on"], name: "index_expenses_on_incurred_on"
     t.index ["purchaser_key"], name: "index_expenses_on_purchaser_key"
+    t.index ["receipt_id"], name: "index_expenses_on_receipt_id"
     t.index ["status"], name: "index_expenses_on_status"
     t.check_constraint "amount_cents > 0", name: "expenses_amount_positive"
     t.check_constraint "discount_cents >= 0", name: "expenses_discount_nonnegative"
@@ -120,12 +163,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
     t.datetime "updated_at", null: false
     t.integer "provider_fee_cents", default: 0, null: false
     t.integer "provider_fee_basis_points", default: 0, null: false
+    t.integer "subtotal_cents", default: 0, null: false
+    t.integer "promotion_discount_cents", default: 0, null: false
+    t.integer "manual_discount_cents", default: 0, null: false
+    t.string "discount_reason"
+    t.jsonb "applied_promotions", default: [], null: false
     t.index ["checkout_token"], name: "index_orders_on_checkout_token", unique: true
     t.index ["number"], name: "index_orders_on_number", unique: true
     t.check_constraint "change_cents >= 0", name: "orders_change_nonnegative"
+    t.check_constraint "manual_discount_cents >= 0", name: "orders_manual_discount_nonnegative"
+    t.check_constraint "promotion_discount_cents >= 0", name: "orders_promotion_discount_nonnegative"
     t.check_constraint "provider_fee_basis_points >= 0", name: "orders_provider_fee_rate_nonnegative"
     t.check_constraint "provider_fee_cents >= 0", name: "orders_provider_fee_nonnegative"
     t.check_constraint "status::text <> 'paid'::text OR amount_received_cents >= total_cents", name: "orders_paid_amount_covers_total"
+    t.check_constraint "subtotal_cents >= 0", name: "orders_subtotal_nonnegative"
     t.check_constraint "total_cents > 0", name: "orders_total_positive"
   end
 
@@ -184,6 +235,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
     t.check_constraint "stock_quantity >= 0", name: "products_stock_nonnegative"
   end
 
+  create_table "receipts", force: :cascade do |t|
+    t.string "merchant_name"
+    t.date "issued_on", null: false
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "stock_batches", force: :cascade do |t|
     t.bigint "product_id", null: false
     t.bigint "expense_id"
@@ -231,8 +290,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_090000) do
     t.check_constraint "quantity > 0", name: "stock_reservations_quantity_positive"
   end
 
+  add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "cost_allocations", "order_items"
   add_foreign_key "cost_allocations", "stock_batches"
+  add_foreign_key "expenses", "receipts", on_delete: :nullify
   add_foreign_key "fishing_tickets", "order_items"
   add_foreign_key "order_items", "orders"
   add_foreign_key "order_items", "products", on_delete: :restrict

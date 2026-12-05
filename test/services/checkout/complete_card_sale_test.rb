@@ -47,4 +47,24 @@ class Checkout::CompleteCardSaleTest < ActiveSupport::TestCase
       end
     end
   end
+
+  test "calculates the card fee over the promotional total" do
+    EventSetting.current.update!(
+      brownie_promo_enabled: true,
+      brownie_promo_quantity: 3,
+      brownie_promo_price_cents: 1_200,
+      debit_card_fee_basis_points: 100
+    )
+
+    order = Checkout::CompleteCardSale.call(
+      quantities: { brownie: 3 },
+      payment_method: "card_debit",
+      checkout_token: SecureRandom.uuid
+    )
+
+    assert_equal 1_500, order.subtotal_cents
+    assert_equal 300, order.promotion_discount_cents
+    assert_equal 1_200, order.total_cents
+    assert_equal 12, order.provider_fee_cents
+  end
 end

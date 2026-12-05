@@ -9,7 +9,7 @@ pt-BR:
   navigation:
     label: Navegação principal
     cashier: Caixa
-    fishing: Pescaria
+    fishing: Arremesso
     financial: Financeiro
     settings: Configurar estoque
     customer_display: Tela do cliente
@@ -37,7 +37,7 @@ pt-BR:
     frozen_message: Estamos preparando o próximo pedido. A magia do Natal continua já já!
     showcase_eyebrow: Cardápio da feira
     showcase_title: Escolha o seu favorito
-    showcase_message: Brownie, chocolate quente e pescaria em uma experiência mágica de Natal.
+    showcase_message: Brownie recheado, chocolate quente e arremesso ao alvo em uma experiência mágica de Natal.
     showcase_stock: "Disponível: %{stock}"
     price_pending: A definir
     stock_pending: Estoque será configurado em breve
@@ -72,6 +72,29 @@ pt-BR:
     select_to_unlock: Monte e confirme o pedido para liberar o QR Pix.
     order_summary: Resumo do pedido
     total: Total
+    subtotal: Subtotal
+    promotion_savings: Economia nas promoções
+    manual_discount: Desconto especial
+    final_total: Valor final
+    adjustment_eyebrow: Ajuste opcional
+    adjust_final_total: Aplicar desconto ao cliente
+    adjustment_help: Informe apenas se o cliente receber um desconto adicional.
+    discount_reason: Motivo do desconto
+    discount_reason_placeholder: "Ex.: cortesia, negociação ou ajuste"
+    remove_discount: Remover desconto
+    invalid_final_total: O valor final deve ser maior que zero e não pode ultrapassar o total promocional.
+    discount_reason_required: Informe o motivo para aplicar o desconto.
+    target_stock: "%{available} de %{total} partidas"
+    last_games: Últimas partidas!
+    sold_out: Esgotado
+    active_promotions: Promoções ativas
+    brownie_offer: "%{quantity} brownies por %{price}"
+    combo_offer: "Combo brownie + chocolate por %{price}"
+    target_offer: "%{quantity} partidas por %{price}"
+    promotions:
+      brownie: Promoção de brownies
+      combo: Combo brownie + chocolate
+      target: Promoção do arremesso
     empty_order: Selecione os produtos acima para montar o pedido.
     review_order: Confira os itens e confirme o pedido antes de escolher o pagamento.
     confirm_order: Confirmar pedido
@@ -139,6 +162,8 @@ pt-BR:
     unavailable_product: Um dos produtos não está mais disponível.
     insufficient_stock: "Estoque insuficiente para %{product}."
     invalid_total: O pedido precisa ter um valor maior que zero.
+    invalid_final_total: O valor final deve ser maior que zero e não pode ultrapassar o total após as promoções.
+    discount_reason_required: Informe o motivo do desconto manual.
     invalid_payment: Informe um valor recebido válido.
     insufficient_payment: O valor recebido é menor que o total do pedido.
     invalid_card_method: Selecione débito ou crédito para registrar o pagamento.
@@ -179,17 +204,17 @@ pt-BR:
     not_approved: O pagamento ainda não foi aprovado.
     wrong_amount: O valor confirmado pelo Mercado Pago é diferente do pedido.
   fishing_tickets:
-    page_title: Ingressos da pescaria — Christmas Fair
+    page_title: Partidas do arremesso — Christmas Fair
     eyebrow: Controle de prêmios
-    title: Ingressos da pescaria
-    subtitle: Cada ingresso pago garante um prêmio e só pode ser utilizado uma vez.
+    title: Partidas do arremesso ao alvo
+    subtitle: Cada partida paga dá direito a três arremessos, garante um prêmio e só pode ser utilizada uma vez.
     back_to_cashier: Voltar ao caixa
     summary: Resumo dos ingressos
-    total: Ingressos vendidos
+    total: Partidas vendidas
     pending: Aguardando retirada
     delivered: Prêmios entregues
     empty_title: Nenhum ingresso vendido
-    empty_text: Os ingressos aparecerão aqui depois que uma venda da pescaria for confirmada.
+    empty_text: As partidas aparecerão aqui depois que uma venda do arremesso for confirmada.
     ticket: Ingresso
     order: "Pedido #%{number}"
     mark_delivered: Entregar prêmio
@@ -232,6 +257,8 @@ pt-BR:
     expense_summary: "Pagas: %{paid} · Pendentes: %{pending}"
     pending_expenses: Despesas pendentes
     pending_expenses_note: Ainda não descontadas do saldo de caixa
+    discounts_granted: Descontos concedidos
+    discounts_note: "Promoções: %{promotions} · manuais: %{manual}"
     known_margin: Margem bruta apurada
     known_margin_note: "Receita com custo: %{revenue} · custo vendido: %{cost} · itens sem custo: %{count}"
     expenses_eyebrow: Controle de gastos
@@ -250,6 +277,9 @@ pt-BR:
     date: Data da despesa
     status: Situação
     notes: Observações
+    existing_receipt: Comprovante já cadastrado
+    no_receipt: Sem comprovante por enquanto
+    existing_receipt_hint: Se este produto está na mesma nota de outro item, selecione o comprovante aqui.
     save_expense: Salvar despesa
     sales_eyebrow: Desempenho
     by_product: Vendas por produto
@@ -265,9 +295,29 @@ pt-BR:
     total: Total
     fee_line: "Taxa: %{fee}"
     net_value: Valor líquido
+    order_discount: "Desconto: %{amount}"
     expense_history: Histórico de despesas
     no_expenses: Nenhuma despesa cadastrada.
     mark_paid: Marcar como paga
+    view_receipt: Ver comprovante
+    receipts_eyebrow: Documentos de compra
+    manage_receipts: Comprovantes
+    receipt_summary:
+      one: 1 comprovante cadastrado
+      other: "%{count} comprovantes cadastrados"
+    new_receipt: Anexar comprovante
+    receipt_explanation: Um comprovante pode reunir vários produtos. Cada produto só pode ficar ligado a um comprovante.
+    receipt_file: Arquivo do comprovante
+    receipt_file_hint: PDF, JPG, PNG, WEBP ou HEIC, com até 10 MB.
+    merchant_name: Loja ou fornecedor
+    receipt_date: Data do comprovante
+    receipt_products: Produtos deste comprovante
+    no_unattached_expenses: Todas as despesas já possuem comprovante.
+    save_receipt: Salvar comprovante
+    receipt_history: Comprovantes cadastrados
+    no_receipts: Nenhum comprovante anexado.
+    open_receipt: Abrir arquivo
+    receipt_total: Total dos produtos vinculados
     categories:
       ingredients: Ingredientes
       packaging: Embalagens e copos
@@ -285,6 +335,11 @@ pt-BR:
   expenses:
     created: Despesa cadastrada.
     marked_paid: Despesa marcada como paga.
+  receipts:
+    created: Comprovante anexado e produtos vinculados.
+    select_expense: Selecione pelo menos um produto para o comprovante.
+    expenses_unavailable: Um dos produtos selecionados já possui comprovante ou não está mais disponível.
+    unnamed: Comprovante sem loja informada
   products:
     page_title: Configuração de estoque — Christmas Fair
     eyebrow: Central de controle
@@ -294,7 +349,7 @@ pt-BR:
     codes:
       brownie: Doce
       hot_chocolate: Bebida
-      fishing: Brincadeira
+      fishing: Arremesso ao alvo
     active: Ativo
     inactive: Oculto
     name_pt: Nome em português
@@ -337,10 +392,21 @@ pt-BR:
     team_title: Participantes e responsáveis
     team_explanation: "Cadastre os sete participantes: três responsáveis pela preparação e quatro integrantes que ajudarão nas vendas."
     save_team: Salvar equipe
+    promotions_eyebrow: Estratégia de venda
+    promotions_title: Promoções parametrizáveis
+    promotions_explanation: Ative apenas as ofertas que deseja anunciar. O caixa calcula automaticamente a opção mais barata sem reutilizar itens.
+    brownie_promo: Brownies por quantidade
+    combo_promo: Combo brownie + chocolate
+    target_promo: Promoção de encerramento do arremesso
+    promo_quantity: Quantidade do pacote
+    promo_price: Preço do pacote
+    combo_quantity: 1 brownie + 1 chocolate
+    combo_price: Preço do combo
+    save_promotions: Salvar promoções
   profit_distribution:
     eyebrow: Nota interna
     title: Divisão estimada dos lucros
-    explanation: 70% do saldo líquido é dividido igualmente entre as sete pessoas. Os outros 30% remuneram os três responsáveis pela preparação dos brownies, do chocolate quente e da pescaria.
+    explanation: 70% do saldo líquido é dividido igualmente entre as sete pessoas. Os outros 30% remuneram os três responsáveis pela preparação dos brownies, do chocolate quente e do arremesso ao alvo.
     negative_balance: O evento ainda não possui lucro líquido positivo. Os valores abaixo permanecem zerados até que as vendas superem as despesas e taxas.
     unassigned_expenses: "Há %{amount} em despesas sem comprador definido. Atribua essas compras para fechar os reembolsos."
     equal_pool: "Parcela igualitária — 70%: %{amount}"
@@ -353,7 +419,7 @@ pt-BR:
     roles:
       brownie_lead_name: Responsável pelo brownie
       hot_chocolate_lead_name: Responsável pelo chocolate quente
-      fishing_lead_name: Responsável pela pescaria
+      fishing_lead_name: Responsável pelo arremesso ao alvo
       member_four_name: Integrante 4
       member_five_name: Integrante 5
       member_six_name: Integrante 6
@@ -403,6 +469,7 @@ pt-BR:
       greater_than: "deve ser maior que %{count}"
       greater_than_or_equal_to: "deve ser maior ou igual a %{count}"
       less_than_or_equal_to: "deve ser menor ou igual a %{count}"
+      less_than: "deve ser menor que %{count}"
       too_long: "é muito longo (máximo de %{count} caracteres)"
       taken: já está em uso
   activerecord:
@@ -417,9 +484,22 @@ pt-BR:
         status: Situação
         paid_on: Data do pagamento
         notes: Observações
+        receipt: Comprovante
+      receipt:
+        merchant_name: Loja ou fornecedor
+        issued_on: Data do comprovante
+        notes: Observações
+        file: Arquivo
       stock_batch:
         description: Identificação do lote
         initial_quantity: Quantidade inicial
         remaining_quantity: Quantidade restante
         total_cost_cents: Custo total
         received_on: Data do lote
+    errors:
+      models:
+        receipt:
+          attributes:
+            file:
+              too_large: deve ter no máximo 10 MB
+              invalid_type: deve ser PDF, JPG, PNG, WEBP ou HEIC

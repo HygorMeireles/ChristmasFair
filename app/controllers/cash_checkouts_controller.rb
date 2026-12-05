@@ -3,7 +3,9 @@ class CashCheckoutsController < ApplicationController
     order = Checkout::CompleteCashSale.call(
       quantities: checkout_params.fetch(:quantities, {}),
       amount_received_brl: checkout_params[:amount_received_brl],
-      checkout_token: checkout_params[:checkout_token]
+      checkout_token: checkout_params[:checkout_token],
+      final_total_brl: checkout_params[:final_total_brl],
+      discount_reason: checkout_params[:discount_reason]
     )
 
     redirect_to root_path,
@@ -15,6 +17,6 @@ class CashCheckoutsController < ApplicationController
   private
 
   def checkout_params
-    params.require(:checkout).permit(:amount_received_brl, :checkout_token, quantities: Product::CODES)
+    params.require(:checkout).permit(:amount_received_brl, :checkout_token, :final_total_brl, :discount_reason, quantities: Product::CODES)
   end
 end

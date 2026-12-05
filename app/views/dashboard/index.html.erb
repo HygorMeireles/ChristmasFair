@@ -35,13 +35,35 @@
     <p><%= t("dashboard.run_seeds") %></p>
   </section>
 <% else %>
-  <div class="cashier-layout" data-controller="cart" data-cart-locale-value="<%= current_locale %>" data-cart-currency-value="BRL" data-cart-display-only-value="<%= customer_display? %>">
+  <div class="cashier-layout" data-controller="cart"
+       data-cart-locale-value="<%= current_locale %>"
+       data-cart-currency-value="BRL"
+       data-cart-display-only-value="<%= customer_display? %>"
+       data-cart-brownie-promo-enabled-value="<%= @event_setting.brownie_promo_enabled? %>"
+       data-cart-brownie-promo-quantity-value="<%= @event_setting.brownie_promo_quantity %>"
+       data-cart-brownie-promo-price-value="<%= @event_setting.brownie_promo_price_cents %>"
+       data-cart-combo-enabled-value="<%= @event_setting.brownie_chocolate_combo_enabled? %>"
+       data-cart-combo-price-value="<%= @event_setting.brownie_chocolate_combo_price_cents %>"
+       data-cart-target-promo-enabled-value="<%= @event_setting.target_closing_promo_enabled? %>"
+       data-cart-target-promo-quantity-value="<%= @event_setting.target_closing_promo_quantity %>"
+       data-cart-target-promo-price-value="<%= @event_setting.target_closing_promo_price_cents %>"
+       data-cart-brownie-promo-label-value="<%= t('dashboard.promotions.brownie') %>"
+       data-cart-combo-label-value="<%= t('dashboard.promotions.combo') %>"
+       data-cart-target-promo-label-value="<%= t('dashboard.promotions.target') %>">
     <% if customer_display? %><%= render "shared/product_showcase", products: @products %><% end %>
     <section class="product-stage" data-cart-target="productStage" aria-label="<%= t('dashboard.products') %>">
       <div class="section-heading">
         <div><span class="eyebrow"><%= t("dashboard.step_one") %></span><h2><%= t("dashboard.choose_products") %></h2></div>
         <button class="text-button" type="button" data-cart-target="clearButton" data-action="cart#clear"><%= t("dashboard.clear") %></button>
       </div>
+
+      <% if @event_setting.brownie_promo_enabled? || @event_setting.brownie_chocolate_combo_enabled? || @event_setting.target_closing_promo_enabled? %>
+        <div class="active-promotions" aria-label="<%= t('dashboard.active_promotions') %>">
+          <% if @event_setting.brownie_promo_enabled? %><span><%= t("dashboard.brownie_offer", quantity: @event_setting.brownie_promo_quantity, price: money(@event_setting.brownie_promo_price_cents)) %></span><% end %>
+          <% if @event_setting.brownie_chocolate_combo_enabled? %><span><%= t("dashboard.combo_offer", price: money(@event_setting.brownie_chocolate_combo_price_cents)) %></span><% end %>
+          <% if @event_setting.target_closing_promo_enabled? %><span><%= t("dashboard.target_offer", quantity: @event_setting.target_closing_promo_quantity, price: money(@event_setting.target_closing_promo_price_cents)) %></span><% end %>
+        </div>
+      <% end %>
 
       <div class="product-grid">
         <% @products.each do |product| %>
@@ -66,9 +88,11 @@
               <p class="stock-copy"><span><%= t("dashboard.in_stock") %></span><strong data-cart-stock-label><%= stock_label(product) %></strong></p>
               <% if product.reserved_quantity.positive? %><small class="reserved-copy"><%= t("dashboard.reserved_for_pix", quantity: stock_label(product, product.reserved_quantity)) %></small><% end %>
               <% if product.hot_chocolate? %>
-                <small><%= t("dashboard.cups_available", count: product.available_servings, size: product.serving_size) %></small>
+                <small data-cart-available-label data-template="<%= t('dashboard.cups_available', count: '__AVAILABLE__', size: product.serving_size) %>"><%= t("dashboard.cups_available", count: product.available_servings, size: product.serving_size) %></small>
+              <% elsif product.code == "fishing" && product.available_servings < 10 && product.available_servings.positive? %>
+                <small class="low-stock-warning"><%= t("dashboard.last_games") %></small>
               <% else %>
-                <small><%= t("dashboard.available_to_sell", count: product.available_servings) %></small>
+                <small data-cart-available-label data-template="<%= t('dashboard.available_to_sell', count: '__AVAILABLE__') %>"><%= t("dashboard.available_to_sell", count: product.available_servings) %></small>
               <% end %>
             </div>
 
@@ -90,9 +114,30 @@
 
         <div class="order-summary-heading">
           <div><span class="eyebrow"><%= t("dashboard.step_two") %></span><h3><%= t("dashboard.order_summary") %></h3></div>
-          <div class="order-total"><span><%= t("dashboard.total") %></span><strong data-cart-target="total">R$ 0,00</strong></div>
+          <div class="order-total"><span><%= t("dashboard.total") %></span><strong data-cart-target="total finalTotal">R$ 0,00</strong></div>
         </div>
         <div class="cart-lines order-cart-lines" data-cart-target="cartLines" data-empty-message="<%= t('dashboard.empty_order') %>"><p><%= t("dashboard.empty_order") %></p></div>
+
+        <div class="pricing-breakdown" data-cart-target="pricingBreakdown" hidden>
+          <div><span><%= t("dashboard.subtotal") %></span><strong data-cart-target="subtotal">R$ 0,00</strong></div>
+          <div class="pricing-saving"><span><%= t("dashboard.promotion_savings") %></span><strong data-cart-target="promotionDiscount">- R$ 0,00</strong></div>
+          <div class="pricing-saving" data-cart-target="manualDiscountRow" hidden><span><%= t("dashboard.manual_discount") %></span><strong data-cart-target="manualDiscount">- R$ 0,00</strong></div>
+          <div class="promotion-list" data-cart-target="promotionList"></div>
+        </div>
+
+        <div class="manual-discount-panel operator-only">
+          <div>
+            <span class="eyebrow"><%= t("dashboard.adjustment_eyebrow") %></span>
+            <strong><%= t("dashboard.adjust_final_total") %></strong>
+            <small><%= t("dashboard.adjustment_help") %></small>
+          </div>
+          <label><span><%= t("dashboard.final_total") %></span><div class="input-prefix"><b>R$</b><%= form.text_field :final_total_brl, inputmode: "decimal", placeholder: "0,00", data: { cart_target: "finalTotalInput", action: "input->cart#manualTotalChanged" } %></div></label>
+          <label><span><%= t("dashboard.discount_reason") %></span><%= form.text_field :discount_reason, maxlength: 120, placeholder: t("dashboard.discount_reason_placeholder"), data: { cart_target: "discountReason", action: "input->cart#manualTotalChanged" } %></label>
+          <button type="button" class="text-button" data-cart-target="removeDiscount" data-action="cart#removeManualDiscount" hidden><%= t("dashboard.remove_discount") %></button>
+          <p class="discount-validation" data-cart-target="discountValidation"
+             data-invalid-total="<%= t('dashboard.invalid_final_total') %>"
+             data-reason-required="<%= t('dashboard.discount_reason_required') %>"></p>
+        </div>
 
         <div class="order-review-step" data-cart-target="reviewState">
           <p><%= t("dashboard.review_order") %></p>

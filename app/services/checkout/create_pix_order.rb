@@ -2,13 +2,15 @@ module Checkout
   class CreatePixOrder
     class InvalidSale < StandardError; end
 
-    def self.call(quantities:, checkout_token:, client: MercadoPago::OrdersClient.new)
-      new(quantities:, checkout_token:, client:).call
+    def self.call(quantities:, checkout_token:, final_total_brl: nil, discount_reason: nil, client: MercadoPago::OrdersClient.new)
+      new(quantities:, checkout_token:, final_total_brl:, discount_reason:, client:).call
     end
 
-    def initialize(quantities:, checkout_token:, client:)
+    def initialize(quantities:, checkout_token:, final_total_brl:, discount_reason:, client:)
       @raw_quantities = quantities.to_h.stringify_keys
       @checkout_token = checkout_token.to_s
+      @final_total_brl = final_total_brl
+      @discount_reason = discount_reason
       @client = client
     end
 
@@ -23,7 +25,7 @@ module Checkout
 
     private
 
-    attr_reader :raw_quantities, :checkout_token, :client
+    attr_reader :raw_quantities, :checkout_token, :final_total_brl, :discount_reason, :client
 
     def quantities
       @quantities ||= raw_quantities.each_with_object({}) do |(code, value), result|
@@ -51,14 +53,19 @@ module Checkout
           raise InvalidSale, I18n.t("checkout.insufficient_stock", product: product.localized_name) if requested > available
         end
 
-        total_cents = products.sum { |product| product.price_cents * quantities.fetch(product.code) }
-        raise InvalidSale, I18n.t("checkout.invalid_total") unless total_cents.positive?
+        pricing = Pricing::CalculateOrder.call(products:, quantities:, final_total_brl:, discount_reason:)
+        total_cents = pricing.total_cents
 
         order = Order.create!(
           checkout_token:,
           status: "pending",
           payment_method: "pix",
           total_cents:,
+          subtotal_cents: pricing.subtotal_cents,
+          promotion_discount_cents: pricing.promotion_discount_cents,
+          manual_discount_cents: pricing.manual_discount_cents,
+          discount_reason: pricing.discount_reason,
+          applied_promotions: pricing.applied_promotions,
           amount_received_cents: 0,
           change_cents: 0
         )
@@ -92,6 +99,8 @@ module Checkout
           expires_at:
         )
       end
+    rescue Pricing::CalculateOrder::InvalidPricing => error
+      raise InvalidSale, error.message
     rescue ActiveRecord::RecordNotUnique
       Order.find_by!(checkout_token:).payment_attempts.first!
     end

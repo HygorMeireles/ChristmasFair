@@ -40,7 +40,7 @@ class FinancialControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".financial-overview article", 5
-    assert_select ".financial-metrics article", 6
+    assert_select ".financial-metrics article", 7
     assert_select ".financial-metrics strong", text: "R$10,00"
     assert_select ".financial-overview strong", text: "R$4,00"
     assert_select ".financial-overview strong", text: "R$6,00"
@@ -49,7 +49,8 @@ class FinancialControllerTest < ActionDispatch::IntegrationTest
     assert_select ".performance-list", /2 itens vendidos/
     assert_select ".finance-table tbody tr", 1
     assert_select ".expense-list article", 2
-    assert_select "details.expense-management", 1
+    assert_select "details.expense-management", 2
+    assert_select "details.receipt-management", 1
     assert_select ".profit-distribution-card", 1
     assert_select ".distribution-list article", 7
     assert_select ".distribution-total", text: "R$6,00"

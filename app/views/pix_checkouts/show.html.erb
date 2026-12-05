@@ -10,6 +10,13 @@
         <div><span><%= item.quantity %>× <%= current_locale == "en" ? item.product_name_en : item.product_name_pt %></span><strong><%= money(item.line_total_cents) %></strong></div>
       <% end %>
     </div>
+    <% if @order.promotion_discount_cents.positive? || @order.manual_discount_cents.positive? %>
+      <div class="pix-pricing-breakdown">
+        <span><%= t("dashboard.subtotal") %><strong><%= money(@order.subtotal_cents) %></strong></span>
+        <% if @order.promotion_discount_cents.positive? %><span><%= t("dashboard.promotion_savings") %><strong>- <%= money(@order.promotion_discount_cents) %></strong></span><% end %>
+        <% if @order.manual_discount_cents.positive? %><span><%= t("dashboard.manual_discount") %><strong>- <%= money(@order.manual_discount_cents) %></strong></span><% end %>
+      </div>
+    <% end %>
     <div class="pix-order-total"><span><%= t("dashboard.total") %></span><strong><%= money(@order.total_cents) %></strong></div>
     <% if @attempt.pending? %>
       <p class="reservation-note"><%= t("pix.reservation_note") %></p>

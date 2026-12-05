@@ -1,8 +1,14 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["product", "quantity", "phone", "lockState", "readyState", "cartLines", "total", "quantityInput", "cashReceived", "change", "cashHint", "checkoutButton", "reviewState", "paymentState", "confirmOrderButton", "quantityButton", "clearButton", "cashMethod", "pixMethod", "debitMethod", "creditMethod", "cashPayment", "pixPayment", "cardPayment", "pixButton", "paymentMethodInput", "cardStartButton", "cardConfirmation", "cardConfirmButton", "cardChargeTotal", "cardInstructions", "customerPaymentTitle", "customerPaymentIcon", "customerPaymentTotal", "customerPaymentMessage", "showcase", "productStage", "checkoutPanel"]
-  static values = { locale: String, currency: String, displayOnly: Boolean }
+  static targets = ["product", "quantity", "phone", "lockState", "readyState", "cartLines", "total", "quantityInput", "cashReceived", "change", "cashHint", "checkoutButton", "reviewState", "paymentState", "confirmOrderButton", "quantityButton", "clearButton", "cashMethod", "pixMethod", "debitMethod", "creditMethod", "cashPayment", "pixPayment", "cardPayment", "pixButton", "paymentMethodInput", "cardStartButton", "cardConfirmation", "cardConfirmButton", "cardChargeTotal", "cardInstructions", "customerPaymentTitle", "customerPaymentIcon", "customerPaymentTotal", "customerPaymentMessage", "showcase", "productStage", "checkoutPanel", "pricingBreakdown", "subtotal", "promotionDiscount", "manualDiscount", "manualDiscountRow", "promotionList", "finalTotalInput", "discountReason", "removeDiscount", "discountValidation"]
+  static values = {
+    locale: String, currency: String, displayOnly: Boolean,
+    browniePromoEnabled: Boolean, browniePromoQuantity: Number, browniePromoPrice: Number,
+    comboEnabled: Boolean, comboPrice: Number,
+    targetPromoEnabled: Boolean, targetPromoQuantity: Number, targetPromoPrice: Number,
+    browniePromoLabel: String, comboLabel: String, targetPromoLabel: String
+  }
 
   connect() {
     this.cart = new Map()
@@ -36,6 +42,7 @@ export default class extends Controller {
       return
     }
 
+    this.clearManualInputs()
     this.cart.set(product.code, current + 1)
     this.render()
   }
@@ -45,6 +52,7 @@ export default class extends Controller {
 
     const code = event.currentTarget.dataset.code
     const current = this.cart.get(code) || 0
+    this.clearManualInputs()
     if (current <= 1) this.cart.delete(code)
     else this.cart.set(code, current - 1)
     this.render()
@@ -55,6 +63,7 @@ export default class extends Controller {
 
     this.cart.clear()
     this.cashReceivedTarget.value = ""
+    this.clearManualInputs()
     this.render()
   }
 
@@ -74,6 +83,8 @@ export default class extends Controller {
     this.orderConfirmed = data.orderConfirmed
     this.paymentMethod = data.paymentMethod
     this.cardChargeStarted = data.cardChargeStarted
+    this.finalTotalInputTarget.value = data.finalTotalBrl || ""
+    this.discountReasonTarget.value = data.discountReason || ""
     this.submitting = false
     const hasItems = Array.from(this.cart.values()).some((quantity) => quantity > 0)
     const enteringOrder = this.showcaseActive && hasItems
@@ -100,12 +111,14 @@ export default class extends Controller {
       orderConfirmed: this.orderConfirmed,
       paymentMethod: this.paymentMethod,
       cardChargeStarted: this.cardChargeStarted,
+      finalTotalBrl: this.finalTotalInputTarget.value,
+      discountReason: this.discountReasonTarget.value,
       returnToShowcase
     })
   }
 
   confirmOrder() {
-    if (this.itemCount === 0) return
+    if (this.itemCount === 0 || !this.pricingValid) return
 
     this.orderConfirmed = true
     this.renderConfirmationState()
@@ -119,9 +132,8 @@ export default class extends Controller {
     this.paymentMethod = "pix"
     this.cardChargeStarted = false
     this.submitting = false
-    this.renderConfirmationState()
-    this.updateCashState()
-    this.broadcastState()
+    this.clearManualInputs()
+    this.render()
   }
 
   cancelOrder(event) {
@@ -134,6 +146,7 @@ export default class extends Controller {
     this.cardChargeStarted = false
     this.submitting = false
     this.cashReceivedTarget.value = ""
+    this.clearManualInputs()
     this.render()
     this.broadcastState(true)
   }
@@ -238,8 +251,17 @@ export default class extends Controller {
     this.broadcastState()
   }
 
+  manualTotalChanged() {
+    this.render()
+  }
+
+  removeManualDiscount() {
+    this.clearManualInputs()
+    this.render()
+  }
+
   render() {
-    let total = 0
+    let subtotal = 0
     let itemCount = 0
     this.cartLinesTarget.replaceChildren()
 
@@ -247,7 +269,7 @@ export default class extends Controller {
       const product = this.readProduct(element)
       const quantity = this.cart.get(product.code) || 0
       const projectedStock = product.stock - (quantity * product.serving)
-      total += product.price * quantity
+      subtotal += product.price * quantity
       itemCount += quantity
 
       this.quantityTargets.filter((target) => target.dataset.code === product.code).forEach((target) => { target.value = quantity; target.textContent = quantity })
@@ -258,7 +280,9 @@ export default class extends Controller {
 
     if (itemCount === 0) this.appendEmptyLine()
 
-    this.totalCents = total
+    const pricing = this.calculatePricing(subtotal)
+    this.totalCents = pricing.total
+    this.pricingValid = pricing.valid
     this.itemCount = itemCount
     if (itemCount === 0) this.orderConfirmed = false
     this.quantityInputTargets.forEach((input) => { input.value = this.cart.get(input.dataset.code) || 0 })
@@ -267,9 +291,16 @@ export default class extends Controller {
     this.phoneTarget.classList.toggle("is-locked", !unlocked)
     this.lockStateTarget.hidden = unlocked
     this.readyStateTarget.hidden = !unlocked
-    this.totalTarget.textContent = this.money(total)
-    this.cardChargeTotalTarget.textContent = this.money(total)
-    this.customerPaymentTotalTarget.textContent = this.money(total)
+    this.totalTarget.textContent = this.money(pricing.total)
+    this.cardChargeTotalTarget.textContent = this.money(pricing.total)
+    this.customerPaymentTotalTarget.textContent = this.money(pricing.total)
+    this.subtotalTarget.textContent = this.money(pricing.subtotal)
+    this.promotionDiscountTarget.textContent = `- ${this.money(pricing.promotionDiscount)}`
+    this.manualDiscountTarget.textContent = `- ${this.money(pricing.manualDiscount)}`
+    this.manualDiscountRowTarget.hidden = pricing.manualDiscount === 0
+    this.pricingBreakdownTarget.hidden = itemCount === 0
+    this.removeDiscountTarget.hidden = pricing.manualDiscount === 0 && this.finalTotalInputTarget.value.trim() === ""
+    this.renderPromotions(pricing.promotions)
     this.renderConfirmationState()
     this.updateCashState()
     this.renderShowcaseMode()
@@ -283,7 +314,7 @@ export default class extends Controller {
       button.disabled = this.orderConfirmed || (button.dataset.action.includes("#add") && Number(this.cart.get(button.dataset.code) || 0) >= this.productFor(button.dataset.code).available)
     })
     this.clearButtonTarget.disabled = this.orderConfirmed
-    this.confirmOrderButtonTarget.disabled = this.itemCount === 0
+    this.confirmOrderButtonTarget.disabled = this.itemCount === 0 || !this.pricingValid
     this.renderPaymentMethod()
     this.element.classList.toggle("order-confirmed", this.orderConfirmed)
   }
@@ -347,6 +378,108 @@ export default class extends Controller {
 
     const stockLabel = product.element.querySelector("[data-cart-stock-label]")
     if (stockLabel) stockLabel.textContent = product.unit === "ml" ? this.volume(projectedStock) : this.units(projectedStock)
+
+    const targetCounter = product.element.querySelector("[data-cart-stock-counter]")
+    if (targetCounter) targetCounter.textContent = targetCounter.dataset.template.replace("__AVAILABLE__", projectedServings)
+
+    const availableLabel = product.element.querySelector("[data-cart-available-label]")
+    if (availableLabel) availableLabel.textContent = availableLabel.dataset.template.replace("__AVAILABLE__", projectedServings)
+  }
+
+  calculatePricing(subtotal) {
+    const brownie = this.productFor("brownie")
+    const chocolate = this.productFor("hot_chocolate")
+    const target = this.productFor("fishing")
+    const brownieQuantity = this.cart.get("brownie") || 0
+    const chocolateQuantity = this.cart.get("hot_chocolate") || 0
+    const targetQuantity = this.cart.get("fishing") || 0
+    const maxCombos = this.comboEnabledValue && this.comboPriceValue > 0 ? Math.min(brownieQuantity, chocolateQuantity) : 0
+    let best = { total: subtotal, promotions: [] }
+
+    for (let combos = 0; combos <= maxCombos; combos += 1) {
+      let total = subtotal
+      const promotions = []
+
+      if (combos > 0 && brownie && chocolate) {
+        const normal = combos * (brownie.price + chocolate.price)
+        const promotional = combos * this.comboPriceValue
+        if (promotional < normal) {
+          total -= normal - promotional
+          promotions.push({ label: this.comboLabelValue, count: combos, discount: normal - promotional })
+        }
+      }
+
+      const remainingBrownies = brownieQuantity - combos
+      if (this.browniePromoEnabledValue && brownie && this.browniePromoQuantityValue > 1) {
+        const packs = Math.floor(remainingBrownies / this.browniePromoQuantityValue)
+        const discount = packs * ((brownie.price * this.browniePromoQuantityValue) - this.browniePromoPriceValue)
+        if (packs > 0 && discount > 0) {
+          total -= discount
+          promotions.push({ label: this.browniePromoLabelValue, count: packs, discount })
+        }
+      }
+
+      if (this.targetPromoEnabledValue && target && this.targetPromoQuantityValue > 1) {
+        const packs = Math.floor(targetQuantity / this.targetPromoQuantityValue)
+        const discount = packs * ((target.price * this.targetPromoQuantityValue) - this.targetPromoPriceValue)
+        if (packs > 0 && discount > 0) {
+          total -= discount
+          promotions.push({ label: this.targetPromoLabelValue, count: packs, discount })
+        }
+      }
+
+      if (total < best.total) best = { total, promotions }
+    }
+
+    const promotionalTotal = best.total
+    const rawFinal = this.finalTotalInputTarget.value.trim()
+    let finalTotal = promotionalTotal
+    let valid = true
+    let validationMessage = ""
+
+    if (rawFinal !== "") {
+      const parsed = this.parseMoney(rawFinal)
+      if (parsed <= 0 || parsed > promotionalTotal) {
+        valid = false
+        validationMessage = this.discountValidationTarget.dataset.invalidTotal
+      } else {
+        finalTotal = parsed
+        if (parsed < promotionalTotal && this.discountReasonTarget.value.trim() === "") {
+          valid = false
+          validationMessage = this.discountValidationTarget.dataset.reasonRequired
+        }
+      }
+    }
+
+    this.discountValidationTarget.textContent = validationMessage
+    this.discountValidationTarget.classList.toggle("has-error", !valid)
+    return {
+      subtotal,
+      promotionDiscount: subtotal - promotionalTotal,
+      manualDiscount: promotionalTotal - finalTotal,
+      total: valid ? finalTotal : promotionalTotal,
+      promotions: best.promotions,
+      valid
+    }
+  }
+
+  renderPromotions(promotions) {
+    this.promotionListTarget.replaceChildren()
+    promotions.forEach((promotion) => {
+      const row = document.createElement("span")
+      row.textContent = `${promotion.label}${promotion.count > 1 ? ` ×${promotion.count}` : ""}: - ${this.money(promotion.discount)}`
+      this.promotionListTarget.append(row)
+    })
+  }
+
+  clearManualInputs() {
+    this.finalTotalInputTarget.value = ""
+    this.discountReasonTarget.value = ""
+  }
+
+  parseMoney(value) {
+    const normalized = value.replace(/\s/g, "").replace(",", ".")
+    return Math.round((Number(normalized) || 0) * 100)
   }
 
   appendLine(product, quantity) {

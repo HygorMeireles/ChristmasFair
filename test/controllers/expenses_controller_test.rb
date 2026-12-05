@@ -1,6 +1,25 @@
 require "test_helper"
 
 class ExpensesControllerTest < ActionDispatch::IntegrationTest
+  test "links a new expense to an existing receipt" do
+    receipt = Receipt.new(issued_on: Date.current)
+    receipt.file.attach(io: StringIO.new("%PDF"), filename: "receipt.pdf", content_type: "application/pdf")
+    receipt.save!
+
+    post expenses_url, params: {
+      expense: {
+        description: "Milk",
+        category: "ingredients",
+        amount_brl: "10,00",
+        incurred_on: Date.current,
+        status: "pending",
+        receipt_id: receipt.id
+      }
+    }
+
+    assert_equal receipt, Expense.last.receipt
+  end
+
   test "creates a paid expense" do
     assert_difference "Expense.count", 1 do
       post expenses_url, params: {

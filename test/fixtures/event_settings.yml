@@ -1,0 +1,12 @@
+default:
+  mercado_pago_fee_basis_points: 100
+  debit_card_fee_basis_points: 89
+  credit_card_fee_basis_points: 309
+  brownie_promo_enabled: false
+  brownie_promo_quantity: 3
+  brownie_promo_price_cents: 1200
+  brownie_chocolate_combo_enabled: false
+  brownie_chocolate_combo_price_cents: 1200
+  target_closing_promo_enabled: false
+  target_closing_promo_quantity: 2
+  target_closing_promo_price_cents: 2000

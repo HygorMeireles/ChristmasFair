@@ -2,14 +2,16 @@ module Checkout
   class CompleteCashSale
     class InvalidSale < StandardError; end
 
-    def self.call(quantities:, amount_received_brl:, checkout_token:)
-      new(quantities:, amount_received_brl:, checkout_token:).call
+    def self.call(quantities:, amount_received_brl:, checkout_token:, final_total_brl: nil, discount_reason: nil)
+      new(quantities:, amount_received_brl:, checkout_token:, final_total_brl:, discount_reason:).call
     end
 
-    def initialize(quantities:, amount_received_brl:, checkout_token:)
+    def initialize(quantities:, amount_received_brl:, checkout_token:, final_total_brl:, discount_reason:)
       @raw_quantities = quantities.to_h.stringify_keys
       @amount_received_brl = amount_received_brl
       @checkout_token = checkout_token.to_s
+      @final_total_brl = final_total_brl
+      @discount_reason = discount_reason
     end
 
     def call
@@ -19,7 +21,8 @@ module Checkout
 
       Order.transaction do
         products = locked_products
-        total_cents = calculate_total(products)
+        pricing = calculate_pricing(products)
+        total_cents = pricing.total_cents
         amount_received_cents = parse_money(amount_received_brl)
         raise InvalidSale, I18n.t("checkout.insufficient_payment") if amount_received_cents < total_cents
 
@@ -28,6 +31,11 @@ module Checkout
           status: "paid",
           payment_method: "cash",
           total_cents:,
+          subtotal_cents: pricing.subtotal_cents,
+          promotion_discount_cents: pricing.promotion_discount_cents,
+          manual_discount_cents: pricing.manual_discount_cents,
+          discount_reason: pricing.discount_reason,
+          applied_promotions: pricing.applied_promotions,
           amount_received_cents:,
           change_cents: amount_received_cents - total_cents,
           paid_at: Time.current
@@ -68,7 +76,7 @@ module Checkout
 
     private
 
-    attr_reader :raw_quantities, :amount_received_brl, :checkout_token
+    attr_reader :raw_quantities, :amount_received_brl, :checkout_token, :final_total_brl, :discount_reason
 
     def quantities
       @quantities ||= raw_quantities.each_with_object({}) do |(code, value), result|
@@ -97,11 +105,10 @@ module Checkout
       products
     end
 
-    def calculate_total(products)
-      total = products.sum { |product| product.price_cents * quantities.fetch(product.code) }
-      raise InvalidSale, I18n.t("checkout.invalid_total") unless total.positive?
-
-      total
+    def calculate_pricing(products)
+      Pricing::CalculateOrder.call(products:, quantities:, final_total_brl:, discount_reason:)
+    rescue Pricing::CalculateOrder::InvalidPricing => error
+      raise InvalidSale, error.message
     end
 
     def parse_money(value)

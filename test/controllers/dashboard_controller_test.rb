@@ -24,7 +24,7 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_select "button[formaction=?]", card_checkouts_path(locale: "pt-BR"), text: "Pagamento aprovado"
     assert_select "form[data-action='submit->cart#submitCheckout']", 1
     assert_select "[data-cart-target='paymentState'][hidden]", 1
-    assert_select "a[href=?]", fishing_tickets_path(locale: "pt-BR"), text: "Pescaria"
+    assert_select "a[href=?]", fishing_tickets_path(locale: "pt-BR"), text: "Arremesso"
     assert_select "a[href=?]", financial_path(locale: "pt-BR"), text: "Financeiro"
     assert_select "a[href=?][target='_blank']", root_path(customer_display: 1, locale: "pt-BR"), text: "Tela do cliente"
     assert_select "button[data-action='display#toggle']", text: "Modo vitrine"
@@ -47,7 +47,14 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_select ".customer-showcase[data-cart-target='showcase'] .product-visual", 3
     assert_select ".customer-showcase[data-cart-target='showcase'] .brownie-tray", 1
     assert_select ".customer-showcase[data-cart-target='showcase'] .thermos", 1
-    assert_select ".customer-showcase[data-cart-target='showcase'] .fishing-pond", 1
+    assert_select ".customer-showcase[data-cart-target='showcase'] .target-game", 1
+    assert_select ".product-fishing .target-character-image", 1
+    assert_select ".product-fishing .target-balls", 2
+    assert_select ".product-fishing .target-ball", minimum: 1
+    assert_select ".product-fishing [data-cart-stock-counter][data-template]", 1
+    assert_select ".product-fishing [data-cart-available-label][data-template]", 1
+    assert_select "input[data-cart-target='finalTotalInput']", 1
+    assert_select "input[data-cart-target='discountReason']", 1
   end
 
   test "shows a dismissible payment result modal" do

@@ -2,7 +2,9 @@ class PixCheckoutsController < ApplicationController
   def create
     attempt = Checkout::CreatePixOrder.call(
       quantities: checkout_params.fetch(:quantities, {}),
-      checkout_token: checkout_params[:checkout_token]
+      checkout_token: checkout_params[:checkout_token],
+      final_total_brl: checkout_params[:final_total_brl],
+      discount_reason: checkout_params[:discount_reason]
     )
     redirect_to pix_checkout_path(attempt.public_token)
   rescue Checkout::CreatePixOrder::InvalidSale, ActiveRecord::RecordInvalid => error
@@ -44,7 +46,7 @@ class PixCheckoutsController < ApplicationController
   private
 
   def checkout_params
-    params.require(:checkout).permit(:checkout_token, quantities: Product::CODES)
+    params.require(:checkout).permit(:checkout_token, :final_total_brl, :discount_reason, quantities: Product::CODES)
   end
 
   def find_attempt

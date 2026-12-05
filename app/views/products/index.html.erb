@@ -19,6 +19,32 @@
   <% end %>
 </section>
 
+<section class="event-settings-card promotion-settings-card">
+  <div class="event-fee-copy">
+    <span class="eyebrow"><%= t("event_settings.promotions_eyebrow") %></span>
+    <h2><%= t("event_settings.promotions_title") %></h2>
+    <p><%= t("event_settings.promotions_explanation") %></p>
+  </div>
+  <%= form_with model: @event_setting, url: event_setting_path, method: :patch, class: "promotion-settings-form" do |form| %>
+    <article class="promotion-setting-row">
+      <label class="checkbox-field"><%= form.check_box :brownie_promo_enabled %><span><%= t("event_settings.brownie_promo") %></span></label>
+      <label><span><%= t("event_settings.promo_quantity") %></span><%= form.number_field :brownie_promo_quantity, min: 2, required: true %></label>
+      <label><span><%= t("event_settings.promo_price") %></span><div class="input-prefix"><b>R$</b><%= form.text_field :brownie_promo_price_brl, inputmode: "decimal", required: true %></div></label>
+    </article>
+    <article class="promotion-setting-row">
+      <label class="checkbox-field"><%= form.check_box :brownie_chocolate_combo_enabled %><span><%= t("event_settings.combo_promo") %></span></label>
+      <span class="promotion-fixed-quantity"><%= t("event_settings.combo_quantity") %></span>
+      <label><span><%= t("event_settings.combo_price") %></span><div class="input-prefix"><b>R$</b><%= form.text_field :brownie_chocolate_combo_price_brl, inputmode: "decimal", required: true %></div></label>
+    </article>
+    <article class="promotion-setting-row">
+      <label class="checkbox-field"><%= form.check_box :target_closing_promo_enabled %><span><%= t("event_settings.target_promo") %></span></label>
+      <label><span><%= t("event_settings.promo_quantity") %></span><%= form.number_field :target_closing_promo_quantity, min: 2, required: true %></label>
+      <label><span><%= t("event_settings.promo_price") %></span><div class="input-prefix"><b>R$</b><%= form.text_field :target_closing_promo_price_brl, inputmode: "decimal", required: true %></div></label>
+    </article>
+    <%= form.submit t("event_settings.save_promotions"), class: "button primary" %>
+  <% end %>
+</section>
+
 <section class="event-settings-card team-settings-card">
   <div class="event-fee-copy">
     <span class="eyebrow"><%= t("event_settings.team_eyebrow") %></span>

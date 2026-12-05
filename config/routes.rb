@@ -14,6 +14,7 @@ Rails.application.routes.draw do
   resources :expenses, only: :create do
     patch :mark_paid, on: :member
   end
+  resources :receipts, only: %i[create show]
   resources :fishing_tickets, only: :index do
     patch :redeem, on: :member
   end

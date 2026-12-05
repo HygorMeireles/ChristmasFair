@@ -3,7 +3,9 @@ class CardCheckoutsController < ApplicationController
     Checkout::CompleteCardSale.call(
       quantities: checkout_params.fetch(:quantities, {}),
       payment_method: checkout_params[:payment_method],
-      checkout_token: checkout_params[:checkout_token]
+      checkout_token: checkout_params[:checkout_token],
+      final_total_brl: checkout_params[:final_total_brl],
+      discount_reason: checkout_params[:discount_reason]
     )
 
     redirect_to root_path(payment: "card_approved")
@@ -14,6 +16,6 @@ class CardCheckoutsController < ApplicationController
   private
 
   def checkout_params
-    params.require(:checkout).permit(:payment_method, :checkout_token, quantities: Product::CODES)
+    params.require(:checkout).permit(:payment_method, :checkout_token, :final_total_brl, :discount_reason, quantities: Product::CODES)
   end
 end

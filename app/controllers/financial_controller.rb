@@ -2,6 +2,9 @@ class FinancialController < ApplicationController
   def index
     paid_orders = Order.where(status: "paid")
     @gross_sales_cents = paid_orders.sum(:total_cents)
+    @promotion_discounts_cents = paid_orders.sum(:promotion_discount_cents)
+    @manual_discounts_cents = paid_orders.sum(:manual_discount_cents)
+    @total_discounts_cents = @promotion_discounts_cents + @manual_discounts_cents
     @cash_sales_cents = paid_orders.where(payment_method: "cash").sum(:total_cents)
     @pix_sales_cents = paid_orders.where(payment_method: "pix").sum(:total_cents)
     @pix_fees_cents = paid_orders.where(payment_method: "pix").sum(:provider_fee_cents)
@@ -29,8 +32,11 @@ class FinancialController < ApplicationController
     @uncosted_items_count = OrderItem.joins(:order).where(orders: { status: "paid" }, cost_complete: false).sum(:quantity)
     @sales_by_product = sales_by_product
     @recent_orders = paid_orders.includes(:order_items).order(paid_at: :desc).limit(10)
-    @expenses = Expense.recent_first
+    @expenses = Expense.includes(:receipt).recent_first
+    @receipts = Receipt.includes(:expenses, file_attachment: :blob).recent_first
+    @unattached_expenses = @expenses.select { |expense| expense.receipt_id.nil? }
     @expense = Expense.new(quantity: 1, discount_cents: 0, incurred_on: Date.current, status: "paid", paid_on: Date.current)
+    @receipt = Receipt.new(issued_on: Date.current)
   end
 
   private

@@ -4,14 +4,16 @@ module Checkout
 
     PAYMENT_METHODS = %w[card_debit card_credit].freeze
 
-    def self.call(quantities:, payment_method:, checkout_token:)
-      new(quantities:, payment_method:, checkout_token:).call
+    def self.call(quantities:, payment_method:, checkout_token:, final_total_brl: nil, discount_reason: nil)
+      new(quantities:, payment_method:, checkout_token:, final_total_brl:, discount_reason:).call
     end
 
-    def initialize(quantities:, payment_method:, checkout_token:)
+    def initialize(quantities:, payment_method:, checkout_token:, final_total_brl:, discount_reason:)
       @raw_quantities = quantities.to_h.stringify_keys
       @payment_method = payment_method.to_s
       @checkout_token = checkout_token.to_s
+      @final_total_brl = final_total_brl
+      @discount_reason = discount_reason
     end
 
     def call
@@ -21,7 +23,8 @@ module Checkout
 
       Order.transaction do
         products = locked_products
-        total_cents = calculate_total(products)
+        pricing = calculate_pricing(products)
+        total_cents = pricing.total_cents
         fee_basis_points = configured_fee_basis_points
         fee_cents = (total_cents * fee_basis_points / 10_000.0).round
 
@@ -30,6 +33,11 @@ module Checkout
           status: "paid",
           payment_method:,
           total_cents:,
+          subtotal_cents: pricing.subtotal_cents,
+          promotion_discount_cents: pricing.promotion_discount_cents,
+          manual_discount_cents: pricing.manual_discount_cents,
+          discount_reason: pricing.discount_reason,
+          applied_promotions: pricing.applied_promotions,
           amount_received_cents: total_cents,
           change_cents: 0,
           provider_fee_basis_points: fee_basis_points,
@@ -72,7 +80,7 @@ module Checkout
 
     private
 
-    attr_reader :raw_quantities, :payment_method, :checkout_token
+    attr_reader :raw_quantities, :payment_method, :checkout_token, :final_total_brl, :discount_reason
 
     def quantities
       @quantities ||= raw_quantities.each_with_object({}) do |(code, value), result|
@@ -102,11 +110,10 @@ module Checkout
       products
     end
 
-    def calculate_total(products)
-      total = products.sum { |product| product.price_cents * quantities.fetch(product.code) }
-      raise InvalidSale, I18n.t("checkout.invalid_total") unless total.positive?
-
-      total
+    def calculate_pricing(products)
+      Pricing::CalculateOrder.call(products:, quantities:, final_total_brl:, discount_reason:)
+    rescue Pricing::CalculateOrder::InvalidPricing => error
+      raise InvalidSale, error.message
     end
 
     def configured_fee_basis_points

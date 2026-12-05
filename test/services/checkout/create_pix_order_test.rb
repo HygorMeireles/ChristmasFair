@@ -68,4 +68,23 @@ class Checkout::CreatePixOrderTest < ActiveSupport::TestCase
     end
     assert_equal 20, brownie.reload.stock_quantity
   end
+
+  test "creates the provider order using the combo total" do
+    EventSetting.current.update!(
+      brownie_chocolate_combo_enabled: true,
+      brownie_chocolate_combo_price_cents: 1_000
+    )
+    client = FakeClient.new
+
+    attempt = Checkout::CreatePixOrder.call(
+      quantities: { brownie: 1, hot_chocolate: 1 },
+      checkout_token: SecureRandom.uuid,
+      client:
+    )
+
+    assert_equal 1_200, attempt.order.subtotal_cents
+    assert_equal 200, attempt.order.promotion_discount_cents
+    assert_equal 1_000, attempt.order.total_cents
+    assert_equal "brownie_chocolate_combo", attempt.order.applied_promotions.first.fetch("code")
+  end
 end

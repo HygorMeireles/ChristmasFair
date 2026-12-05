@@ -71,6 +71,10 @@ aliases:
 # version inside the asset_path.
 asset_path: /rails/public/assets
 
+# Keep uploaded receipts between deploys and container replacements.
+volumes:
+  - "christmas_fair_storage:/rails/storage"
+
 # Configure the image builder.
 builder:
   arch: amd64

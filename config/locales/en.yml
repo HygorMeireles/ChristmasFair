@@ -2,7 +2,7 @@ en:
   navigation:
     label: Main navigation
     cashier: Cashier
-    fishing: Fishing game
+    fishing: Target toss
     financial: Financial
     settings: Stock setup
     customer_display: Customer display
@@ -30,7 +30,7 @@ en:
     frozen_message: We are preparing the next order. The Christmas magic will continue shortly!
     showcase_eyebrow: Fair menu
     showcase_title: Choose your favorite
-    showcase_message: Brownies, hot chocolate and fishing game in a magical Christmas experience.
+    showcase_message: Filled brownies, hot chocolate and Christmas target toss in a magical experience.
     showcase_stock: "Available: %{stock}"
     price_pending: To be defined
     stock_pending: Stock will be configured soon
@@ -65,6 +65,29 @@ en:
     select_to_unlock: Build and confirm the order to unlock the Pix QR Code.
     order_summary: Order summary
     total: Total
+    subtotal: Subtotal
+    promotion_savings: Promotion savings
+    manual_discount: Special discount
+    final_total: Final total
+    adjustment_eyebrow: Optional adjustment
+    adjust_final_total: Apply customer discount
+    adjustment_help: Use only when the customer receives an additional discount.
+    discount_reason: Discount reason
+    discount_reason_placeholder: "E.g. courtesy, negotiation or adjustment"
+    remove_discount: Remove discount
+    invalid_final_total: Final total must be above zero and cannot exceed the promotional total.
+    discount_reason_required: Enter a reason to apply the discount.
+    target_stock: "%{available} of %{total} games"
+    last_games: Last games available!
+    sold_out: Sold out
+    active_promotions: Active promotions
+    brownie_offer: "%{quantity} brownies for %{price}"
+    combo_offer: "Brownie + hot chocolate combo for %{price}"
+    target_offer: "%{quantity} games for %{price}"
+    promotions:
+      brownie: Brownie promotion
+      combo: Brownie + hot chocolate combo
+      target: Target toss promotion
     empty_order: Select the products above to build the order.
     review_order: Review the items and confirm the order before choosing payment.
     confirm_order: Confirm order
@@ -132,6 +155,8 @@ en:
     unavailable_product: One of the products is no longer available.
     insufficient_stock: "There is not enough stock for %{product}."
     invalid_total: The order total must be greater than zero.
+    invalid_final_total: Final total must be above zero and cannot exceed the total after promotions.
+    discount_reason_required: Enter the manual discount reason.
     invalid_payment: Enter a valid amount received.
     insufficient_payment: The amount received is lower than the order total.
     invalid_card_method: Select debit or credit to record the payment.
@@ -172,17 +197,17 @@ en:
     not_approved: The payment has not been approved yet.
     wrong_amount: The amount confirmed by Mercado Pago differs from the order.
   fishing_tickets:
-    page_title: Fishing tickets — Christmas Fair
+    page_title: Target toss games — Christmas Fair
     eyebrow: Prize control
-    title: Fishing tickets
-    subtitle: Each paid ticket guarantees one prize and can only be redeemed once.
+    title: Christmas target toss games
+    subtitle: Each paid game includes three throws, guarantees one prize and can only be redeemed once.
     back_to_cashier: Back to cashier
     summary: Ticket summary
-    total: Tickets sold
+    total: Games sold
     pending: Awaiting pickup
     delivered: Prizes delivered
     empty_title: No tickets sold
-    empty_text: Tickets will appear here after a fishing game sale is confirmed.
+    empty_text: Games will appear here after a target toss sale is confirmed.
     ticket: Ticket
     order: "Order #%{number}"
     mark_delivered: Deliver prize
@@ -225,6 +250,8 @@ en:
     expense_summary: "Paid: %{paid} · Pending: %{pending}"
     pending_expenses: Pending expenses
     pending_expenses_note: Not deducted from cash balance yet
+    discounts_granted: Discounts granted
+    discounts_note: "Promotions: %{promotions} · manual: %{manual}"
     known_margin: Calculated gross margin
     known_margin_note: "Costed revenue: %{revenue} · sold cost: %{cost} · uncosted items: %{count}"
     expenses_eyebrow: Expense control
@@ -243,6 +270,9 @@ en:
     date: Expense date
     status: Status
     notes: Notes
+    existing_receipt: Existing receipt
+    no_receipt: No receipt yet
+    existing_receipt_hint: If this product is on the same receipt as another item, select that receipt here.
     save_expense: Save expense
     sales_eyebrow: Performance
     by_product: Sales by product
@@ -258,9 +288,29 @@ en:
     total: Total
     fee_line: "Fee: %{fee}"
     net_value: Net amount
+    order_discount: "Discount: %{amount}"
     expense_history: Expense history
     no_expenses: No expenses recorded.
     mark_paid: Mark as paid
+    view_receipt: View receipt
+    receipts_eyebrow: Purchase documents
+    manage_receipts: Receipts
+    receipt_summary:
+      one: 1 receipt recorded
+      other: "%{count} receipts recorded"
+    new_receipt: Attach receipt
+    receipt_explanation: A receipt can include multiple products. Each product can belong to only one receipt.
+    receipt_file: Receipt file
+    receipt_file_hint: PDF, JPG, PNG, WEBP or HEIC up to 10 MB.
+    merchant_name: Store or supplier
+    receipt_date: Receipt date
+    receipt_products: Products on this receipt
+    no_unattached_expenses: Every expense already has a receipt.
+    save_receipt: Save receipt
+    receipt_history: Saved receipts
+    no_receipts: No receipts attached.
+    open_receipt: Open file
+    receipt_total: Linked product total
     categories:
       ingredients: Ingredients
       packaging: Packaging and cups
@@ -278,6 +328,11 @@ en:
   expenses:
     created: Expense recorded.
     marked_paid: Expense marked as paid.
+  receipts:
+    created: Receipt attached and products linked.
+    select_expense: Select at least one product for the receipt.
+    expenses_unavailable: One of the selected products already has a receipt or is no longer available.
+    unnamed: Receipt without a store name
   products:
     page_title: Stock setup — Christmas Fair
     eyebrow: Control center
@@ -287,7 +342,7 @@ en:
     codes:
       brownie: Sweet
       hot_chocolate: Drink
-      fishing: Game
+      fishing: Target toss
     active: Active
     inactive: Hidden
     name_pt: Name in Portuguese
@@ -330,10 +385,21 @@ en:
     team_title: Participants and responsibilities
     team_explanation: "Enter all seven participants: three preparation leads and four members who will help with sales."
     save_team: Save team
+    promotions_eyebrow: Sales strategy
+    promotions_title: Configurable promotions
+    promotions_explanation: Enable only the offers you want to advertise. The cashier automatically chooses the cheapest option without reusing items.
+    brownie_promo: Brownies by quantity
+    combo_promo: Brownie + hot chocolate combo
+    target_promo: Target toss closing promotion
+    promo_quantity: Package quantity
+    promo_price: Package price
+    combo_quantity: 1 brownie + 1 hot chocolate
+    combo_price: Combo price
+    save_promotions: Save promotions
   profit_distribution:
     eyebrow: Internal note
     title: Estimated profit distribution
-    explanation: 70% of net profit is divided equally among all seven members. The other 30% rewards the three people responsible for preparing the brownies, hot chocolate and fishing game.
+    explanation: 70% of net profit is divided equally among all seven members. The other 30% rewards the three people responsible for the brownies, hot chocolate and target toss.
     negative_balance: The event does not have a positive net profit yet. Values remain at zero until sales exceed expenses and fees.
     unassigned_expenses: "%{amount} in expenses has no purchaser assigned. Assign these purchases to complete the reimbursements."
     equal_pool: "Equal pool — 70%: %{amount}"
@@ -346,7 +412,7 @@ en:
     roles:
       brownie_lead_name: Brownie lead
       hot_chocolate_lead_name: Hot chocolate lead
-      fishing_lead_name: Fishing game lead
+      fishing_lead_name: Target toss lead
       member_four_name: Member 4
       member_five_name: Member 5
       member_six_name: Member 6
@@ -390,3 +456,17 @@ en:
     attributes:
       product:
         stock_quantity: Stock
+      expense:
+        receipt: Receipt
+      receipt:
+        merchant_name: Store or supplier
+        issued_on: Receipt date
+        notes: Notes
+        file: File
+    errors:
+      models:
+        receipt:
+          attributes:
+            file:
+              too_large: must be no larger than 10 MB
+              invalid_type: must be a PDF, JPG, PNG, WEBP or HEIC

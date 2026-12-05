@@ -21,6 +21,7 @@
     <article><span><%= t("financial.card_sales") %></span><strong><%= money(@card_sales_cents) %></strong><small><%= t("financial.fee_line", fee: money(@card_fees_cents)) %></small></article>
     <article><span><%= t("financial.cash_sales") %></span><strong><%= money(@cash_sales_cents) %></strong></article>
     <article><span><%= t("financial.pending_expenses") %></span><strong><%= money(@pending_expenses_cents) %></strong></article>
+    <article><span><%= t("financial.discounts_granted") %></span><strong><%= money(@total_discounts_cents) %></strong><small><%= t("financial.discounts_note", promotions: money(@promotion_discounts_cents), manual: money(@manual_discounts_cents)) %></small></article>
     <article class="margin-metric"><span><%= t("financial.known_margin") %></span><strong><%= money(@gross_margin_cents) %></strong><small><%= t("financial.known_margin_note", revenue: money(@costed_revenue_cents), cost: money(@cost_of_goods_cents), count: @uncosted_items_count) %></small></article>
   </div>
 </details>
@@ -70,7 +71,7 @@
     <div class="section-heading compact"><div><span class="eyebrow"><%= t("financial.history_eyebrow") %></span><h2><%= t("financial.recent_sales") %></h2></div></div>
     <% if @recent_orders.empty? %><p class="finance-empty"><%= t("financial.no_sales") %></p><% else %>
       <div class="finance-table-wrap"><table class="finance-table"><thead><tr><th><%= t("financial.order") %></th><th><%= t("financial.items") %></th><th><%= t("financial.payment") %></th><th><%= t("financial.total") %></th></tr></thead><tbody>
-        <% @recent_orders.each do |order| %><tr><td><strong>#<%= order.number %></strong><small><%= l(order.paid_at, format: :short) %></small></td><td><%= order.order_items.sum(&:quantity) %></td><td><%= t("financial.payment_methods.#{order.payment_method}") %><% if order.provider_fee_cents.positive? %><small><%= t("financial.fee_line", fee: money(order.provider_fee_cents)) %></small><% end %></td><td><strong><%= money(order.net_total_cents) %></strong><small><%= t("financial.net_value") if order.provider_fee_cents.positive? %></small></td></tr><% end %>
+        <% @recent_orders.each do |order| %><tr><td><strong>#<%= order.number %></strong><small><%= l(order.paid_at, format: :short) %></small></td><td><%= order.order_items.sum(&:quantity) %></td><td><%= t("financial.payment_methods.#{order.payment_method}") %><% if order.provider_fee_cents.positive? %><small><%= t("financial.fee_line", fee: money(order.provider_fee_cents)) %></small><% end %></td><td><strong><%= money(order.net_total_cents) %></strong><% if order.promotion_discount_cents.positive? || order.manual_discount_cents.positive? %><small><%= t("financial.order_discount", amount: money(order.promotion_discount_cents + order.manual_discount_cents)) %></small><% elsif order.provider_fee_cents.positive? %><small><%= t("financial.net_value") %></small><% end %></td></tr><% end %>
       </tbody></table></div>
     <% end %>
   </section>
@@ -91,6 +92,7 @@
         <label><span><%= t("financial.date") %></span><%= form.date_field :incurred_on, required: true %></label>
         <label><span><%= t("financial.status") %></span><%= form.select :status, Expense::STATUSES.map { |status| [t("financial.statuses.#{status}"), status] } %></label>
         <label class="wide"><span><%= t("financial.purchaser") %></span><%= form.select :purchaser_key, team_member_options(@event_setting), { include_blank: t("financial.purchaser_pending") }, required: true %></label>
+        <label class="wide"><span><%= t("financial.existing_receipt") %></span><%= form.select :receipt_id, @receipts.map { |receipt| ["#{receipt.display_name} · #{l(receipt.issued_on)}", receipt.id] }, { include_blank: t("financial.no_receipt") } %><small><%= t("financial.existing_receipt_hint") %></small></label>
         <label class="wide"><span><%= t("financial.notes") %></span><%= form.text_area :notes, maxlength: 500, rows: 2 %></label>
         <%= form.submit t("financial.save_expense"), class: "button primary" %>
       <% end %>
@@ -100,7 +102,51 @@
       <% if @expenses.empty? %><p class="finance-empty"><%= t("financial.no_expenses") %></p><% else %>
         <div class="expense-list">
           <% @expenses.each do |expense| %>
-            <article><div><span class="expense-category"><%= t("financial.categories.#{expense.category}") %></span><strong><%= expense.description %></strong><small><%= l(expense.incurred_on) %> · <%= t("financial.expense_calculation", quantity: expense.quantity, unit: money(expense.unit_amount_cents), discount: money(expense.discount_cents)) %> · <%= t("financial.purchased_by", name: expense.purchaser_key.present? ? team_member_label(@event_setting, expense.purchaser_key) : t("financial.purchaser_pending")) %><%= " · #{expense.notes}" if expense.notes.present? %></small></div><div class="expense-value"><strong><%= money(expense.amount_cents) %></strong><span class="status-pill <%= expense.paid? ? 'done' : 'waiting' %>"><%= t("financial.statuses.#{expense.status}") %></span><% unless expense.paid? %><%= button_to t("financial.mark_paid"), mark_paid_expense_path(expense), method: :patch, class: "text-button" %><% end %></div></article>
+            <article><div><span class="expense-category"><%= t("financial.categories.#{expense.category}") %></span><strong><%= expense.description %></strong><small><%= l(expense.incurred_on) %> · <%= t("financial.expense_calculation", quantity: expense.quantity, unit: money(expense.unit_amount_cents), discount: money(expense.discount_cents)) %> · <%= t("financial.purchased_by", name: expense.purchaser_key.present? ? team_member_label(@event_setting, expense.purchaser_key) : t("financial.purchaser_pending")) %><%= " · #{expense.notes}" if expense.notes.present? %></small><% if expense.receipt %><%= link_to t("financial.view_receipt"), receipt_path(expense.receipt), class: "receipt-link", target: "_blank", rel: "noopener" %><% end %></div><div class="expense-value"><strong><%= money(expense.amount_cents) %></strong><span class="status-pill <%= expense.paid? ? 'done' : 'waiting' %>"><%= t("financial.statuses.#{expense.status}") %></span><% unless expense.paid? %><%= button_to t("financial.mark_paid"), mark_paid_expense_path(expense), method: :patch, class: "text-button" %><% end %></div></article>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</details>
+
+<details class="finance-card expense-management receipt-management">
+  <summary><div><span class="eyebrow"><%= t("financial.receipts_eyebrow") %></span><strong><%= t("financial.manage_receipts") %></strong></div><small><%= t("financial.receipt_summary", count: @receipts.size) %></small></summary>
+  <div class="expense-management-grid">
+    <div>
+      <h2><%= t("financial.new_receipt") %></h2>
+      <p class="receipt-intro"><%= t("financial.receipt_explanation") %></p>
+      <%= form_with model: @receipt, class: "expense-form receipt-form" do |form| %>
+        <label class="wide"><span><%= t("financial.receipt_file") %></span><%= form.file_field :file, required: true, accept: Receipt::ALLOWED_CONTENT_TYPES.join(",") %><small><%= t("financial.receipt_file_hint") %></small></label>
+        <label><span><%= t("financial.merchant_name") %></span><%= form.text_field :merchant_name, maxlength: 120 %></label>
+        <label><span><%= t("financial.receipt_date") %></span><%= form.date_field :issued_on, required: true %></label>
+        <fieldset class="receipt-expense-picker wide">
+          <legend><%= t("financial.receipt_products") %></legend>
+          <% if @unattached_expenses.empty? %>
+            <p class="finance-empty"><%= t("financial.no_unattached_expenses") %></p>
+          <% else %>
+            <%= form.collection_check_boxes :expense_ids, @unattached_expenses, :id, :description do |box| %>
+              <%= box.label do %><%= box.check_box %><span><strong><%= box.text %></strong><small><%= l(box.object.incurred_on) %> · <%= money(box.object.amount_cents) %></small></span><% end %>
+            <% end %>
+          <% end %>
+        </fieldset>
+        <label class="wide"><span><%= t("financial.notes") %></span><%= form.text_area :notes, maxlength: 500, rows: 2 %></label>
+        <%= form.submit t("financial.save_receipt"), class: "button primary", disabled: @unattached_expenses.empty? %>
+      <% end %>
+    </div>
+    <div>
+      <h2><%= t("financial.receipt_history") %></h2>
+      <% if @receipts.empty? %>
+        <p class="finance-empty"><%= t("financial.no_receipts") %></p>
+      <% else %>
+        <div class="receipt-list">
+          <% @receipts.each do |receipt| %>
+            <article>
+              <div class="receipt-card-heading"><div><strong><%= receipt.display_name %></strong><small><%= l(receipt.issued_on) %> · <%= receipt.file.filename %></small></div><%= link_to t("financial.open_receipt"), receipt_path(receipt), class: "button secondary", target: "_blank", rel: "noopener" %></div>
+              <ul><% receipt.expenses.each do |expense| %><li><span><%= expense.description %></span><strong><%= money(expense.amount_cents) %></strong></li><% end %></ul>
+              <div class="receipt-card-total"><span><%= t("financial.receipt_total") %></span><strong><%= money(receipt.expenses.sum(&:amount_cents)) %></strong></div>
+              <% if receipt.notes.present? %><p><%= receipt.notes %></p><% end %>
+            </article>
           <% end %>
         </div>
       <% end %>

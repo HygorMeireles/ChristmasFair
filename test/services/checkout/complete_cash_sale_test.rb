@@ -75,4 +75,20 @@ class Checkout::CompleteCashSaleTest < ActiveSupport::TestCase
       assert order.order_items.first.fishing_tickets.all?(&:pending?)
     end
   end
+
+  test "persists a manual discount with its reason" do
+    order = Checkout::CompleteCashSale.call(
+      quantities: { brownie: 2 },
+      amount_received_brl: "10.00",
+      final_total_brl: "8.00",
+      discount_reason: "Cortesia",
+      checkout_token: SecureRandom.uuid
+    )
+
+    assert_equal 1_000, order.subtotal_cents
+    assert_equal 0, order.promotion_discount_cents
+    assert_equal 200, order.manual_discount_cents
+    assert_equal 800, order.total_cents
+    assert_equal "Cortesia", order.discount_reason
+  end
 end

@@ -19,6 +19,7 @@ class Expense < ApplicationRecord
   scope :recent_first, -> { order(incurred_on: :desc, created_at: :desc) }
 
   has_one :stock_batch, dependent: :nullify
+  belongs_to :receipt, optional: true, inverse_of: :expenses
 
   before_validation :normalize_unit_pricing
 

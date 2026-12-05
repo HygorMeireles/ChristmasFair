@@ -8,9 +8,9 @@
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
 products = [
-  { code: "brownie", name_pt: "Brownie", name_en: "Brownie", stock_unit: "unit", serving_size: 1, price_cents: 600 },
-  { code: "hot_chocolate", name_pt: "Chocolate quente", name_en: "Hot chocolate", stock_unit: "ml", serving_size: 250 },
-  { code: "fishing", name_pt: "Pescaria", name_en: "Fishing game", stock_unit: "unit", serving_size: 1 }
+  { code: "brownie", name_pt: "Brownie recheado com leite Ninho", name_en: "Ninho-filled brownie", stock_unit: "unit", serving_size: 1, price_cents: 600 },
+  { code: "hot_chocolate", name_pt: "Chocolate quente", name_en: "Hot chocolate", stock_unit: "ml", serving_size: 240, price_cents: 800 },
+  { code: "fishing", name_pt: "Arremesso ao alvo", name_en: "Christmas target toss", stock_unit: "unit", serving_size: 1, price_cents: 1_400 }
 ]
 
 products.each do |attributes|
@@ -23,3 +23,15 @@ products.each do |attributes|
   product.lock_version ||= 0
   product.save!
 end
+
+setting = EventSetting.current
+setting.update!(
+  brownie_promo_enabled: false,
+  brownie_promo_quantity: 3,
+  brownie_promo_price_cents: 1_200,
+  brownie_chocolate_combo_enabled: true,
+  brownie_chocolate_combo_price_cents: 1_200,
+  target_closing_promo_enabled: false,
+  target_closing_promo_quantity: 2,
+  target_closing_promo_price_cents: 2_000
+) if setting.previously_new_record?

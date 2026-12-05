@@ -24,5 +24,9 @@
 
 /public/assets
 
+# Ignore uploaded files while preserving the storage directory.
+/storage/*
+!/storage/.keep
+
 # Ignore key files for decrypting credentials and more.
 /config/*.key

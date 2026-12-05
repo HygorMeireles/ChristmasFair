@@ -16,9 +16,20 @@
       <% if product.available_servings.zero? %><span class="visual-empty">0</span><% end %>
     </div>
   <% else %>
-    <div class="fishing-pond" <%= "data-cart-pieces".html_safe if track_cart %>>
-      <% product.available_servings.times do |index| %><span class="prize-fish stock-piece fish-<%= index % 3 %>"><i></i></span><% end %>
-      <% if product.available_servings.zero? %><span class="visual-empty">0</span><% end %>
+    <% total_slots = [product.capacity_quantity, product.available_servings].max %>
+    <% left_ball_indexes = (0...total_slots).select(&:even?) %>
+    <% right_ball_indexes = (0...total_slots).select(&:odd?) %>
+    <div class="target-game" <%= "data-cart-pieces".html_safe if track_cart %>>
+      <div class="target-balls target-balls-left">
+        <% left_ball_indexes.each do |index| %><span class="target-ball stock-piece ball-<%= index % 4 %> <%= 'is-reserved' if index >= product.available_servings %>"></span><% end %>
+      </div>
+      <%= image_tag "grinch-target.jpeg", class: "target-character-image", alt: "" %>
+      <div class="target-balls target-balls-right">
+        <% right_ball_indexes.each do |index| %><span class="target-ball stock-piece ball-<%= index % 4 %> <%= 'is-reserved' if index >= product.available_servings %>"></span><% end %>
+      </div>
+      <strong class="target-stock-counter"
+              <%= "data-cart-stock-counter data-template=\"#{t('dashboard.target_stock', available: '__AVAILABLE__', total: total_slots)}\"".html_safe if track_cart %>><%= t("dashboard.target_stock", available: product.available_servings, total: total_slots) %></strong>
+      <% if product.available_servings.zero? %><span class="visual-empty"><%= t("dashboard.sold_out") %></span><% end %>
     </div>
   <% end %>
 </div>
