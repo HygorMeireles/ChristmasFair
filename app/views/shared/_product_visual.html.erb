@@ -16,9 +16,6 @@
       <% if product.available_servings.zero? %><span class="visual-empty">0</span><% end %>
     </div>
   <% else %>
-    <div class="fishing-pond" <%= "data-cart-pieces".html_safe if track_cart %>>
-      <% product.available_servings.times do |index| %><span class="prize-fish stock-piece fish-<%= index % 3 %>"><i></i></span><% end %>
-      <% if product.available_servings.zero? %><span class="visual-empty">0</span><% end %>
-    </div>
+    <%= image_tag "arremesso-ao-alvo.jpg", alt: "Arremesso ao Alvo", class: "target-game-image" %>
   <% end %>
 </div>
