@@ -39,6 +39,10 @@ pt-BR:
     showcase_title: Escolha o seu favorito
     showcase_message: Brownie recheado, chocolate quente e arremesso ao alvo em uma experiência mágica de Natal.
     showcase_stock: "Disponível: %{stock}"
+    offers_title: Promoções de Natal
+    brownie_offer: "%{quantity} brownies"
+    combo_offer: Brownie + chocolate quente
+    offer_saving: "economize %{amount}"
     price_pending: A definir
     stock_pending: Estoque será configurado em breve
   dashboard:

@@ -3,6 +3,30 @@
     <%= image_tag "branding/originals/merry-wizmas.jpeg", alt: "Merry Wizmas" %>
     <div><span class="showcase-event-mark"><%= image_tag "branding/originals/christmas-fair.jpeg", alt: "Christmas Fair" %><%= t("display.showcase_eyebrow") %></span><h1><%= t("display.showcase_title") %></h1><p><%= t("display.showcase_message") %></p></div>
   </div>
+  <% setting = EventSetting.current %>
+  <% prices = products.to_h { |product| [ product.code, product.price_cents.to_i ] } %>
+  <% offers = setting.brownie_promotion_tiers.filter_map do |_code, quantity, price|
+       regular = prices.fetch("brownie", 0) * quantity
+       { title: t("display.brownie_offer", quantity:), price:, saving: regular - price } if price < regular
+     end %>
+  <% if setting.brownie_chocolate_combo_enabled? && prices.key?("brownie") && prices.key?("hot_chocolate") %>
+    <% regular = prices["brownie"] + prices["hot_chocolate"] %>
+    <% offers << { title: t("display.combo_offer"), price: setting.brownie_chocolate_combo_price_cents, saving: regular - setting.brownie_chocolate_combo_price_cents, combo: true } if setting.brownie_chocolate_combo_price_cents.positive? && setting.brownie_chocolate_combo_price_cents < regular %>
+  <% end %>
+  <% if offers.any? %>
+    <div class="showcase-offers" aria-label="<%= t("display.offers_title") %>">
+      <span class="showcase-offers-title"><%= t("display.offers_title") %></span>
+      <div class="showcase-offer-list">
+        <% offers.each do |offer| %>
+          <article class="showcase-offer <%= "combo" if offer[:combo] %>">
+            <h3><%= offer[:title] %></h3>
+            <strong><%= money(offer[:price]) %></strong>
+            <small><%= t("display.offer_saving", amount: money(offer[:saving])) %></small>
+          </article>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
   <div class="showcase-products">
     <% products.each do |product| %>
       <article class="showcase-product <%= product.code.dasherize %>">

@@ -57,6 +57,32 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[data-cart-target='discountReason']", 1
   end
 
+  test "customer showcase lists the active brownie and combo deals" do
+    products(:brownie).update!(price_cents: 600)
+    products(:hot_chocolate).update!(price_cents: 800)
+    EventSetting.current.update!(
+      brownie_promo_enabled: true, brownie_promo_quantity: 2, brownie_promo_price_cents: 1_000,
+      brownie_promo_2_enabled: true, brownie_promo_2_quantity: 3, brownie_promo_2_price_cents: 1_200,
+      brownie_chocolate_combo_enabled: true, brownie_chocolate_combo_price_cents: 1_200
+    )
+
+    get root_url(customer_display: 1)
+
+    assert_select ".customer-showcase[data-cart-target='showcase'] .showcase-offer", 3
+    assert_select ".showcase-offer h3", text: "2 brownies"
+    assert_select ".showcase-offer h3", text: "3 brownies"
+    assert_select ".showcase-offer.combo h3", text: "Brownie + chocolate quente"
+    assert_select ".showcase-offer small", text: /economize R\$\s?6,00/
+  end
+
+  test "customer showcase hides the deals band when no deal is active" do
+    EventSetting.current.update!(brownie_promo_enabled: false, brownie_promo_2_enabled: false, brownie_chocolate_combo_enabled: false)
+
+    get root_url(customer_display: 1)
+
+    assert_select ".showcase-offers", 0
+  end
+
   test "shows a dismissible payment result modal" do
     get root_url(payment: "approved")
 

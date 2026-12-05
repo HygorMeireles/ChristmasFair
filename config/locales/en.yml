@@ -32,6 +32,10 @@ en:
     showcase_title: Choose your favorite
     showcase_message: Filled brownies, hot chocolate and Christmas target toss in a magical experience.
     showcase_stock: "Available: %{stock}"
+    offers_title: Christmas deals
+    brownie_offer: "%{quantity} brownies"
+    combo_offer: Brownie + hot chocolate
+    offer_saving: "save %{amount}"
     price_pending: To be defined
     stock_pending: Stock will be configured soon
   dashboard:
