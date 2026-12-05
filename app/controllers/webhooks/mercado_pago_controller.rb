@@ -17,23 +17,39 @@ class Webhooks::MercadoPagoController < ApplicationController
 
   private
 
+  # Mercado Pago signs "id:[data.id];request-id:[x-request-id];ts:[ts];" using
+  # the data.id from the notification URL, lowercased when it is alphanumeric
+  # (order ids such as ORD01... arrive uppercase in the body).
   def verify_signature!
     signature = request.headers["x-signature"].to_s
     request_id = request.headers["x-request-id"].to_s
-    data_id = params.dig(:data, :id).to_s
     timestamp = signature[/ts=(\d+)/, 1]
     provided = signature[/v1=([a-f0-9]+)/, 1]
     secret = webhook_secret
 
-    return head :unauthorized if [ request_id, data_id, timestamp, provided, secret ].any?(&:blank?)
+    if [ request_id, timestamp, provided, secret ].any?(&:blank?) || signed_data_ids.empty?
+      return reject_notification("missing signature data")
+    end
 
     epoch = timestamp.to_i
     epoch /= 1000 if epoch > 10_000_000_000
-    return head :unauthorized unless Time.at(epoch).between?(10.minutes.ago, 10.minutes.from_now)
+    return reject_notification("stale timestamp") unless Time.at(epoch).between?(10.minutes.ago, 10.minutes.from_now)
 
-    manifest = "id:#{data_id};request-id:#{request_id};ts:#{timestamp};"
-    expected = OpenSSL::HMAC.hexdigest("SHA256", secret, manifest)
-    head :unauthorized unless ActiveSupport::SecurityUtils.secure_compare(expected, provided)
+    valid = signed_data_ids.any? do |data_id|
+      manifest = "id:#{data_id};request-id:#{request_id};ts:#{timestamp};"
+      ActiveSupport::SecurityUtils.secure_compare(OpenSSL::HMAC.hexdigest("SHA256", secret, manifest), provided)
+    end
+    reject_notification("signature mismatch") unless valid
+  end
+
+  def signed_data_ids
+    @signed_data_ids ||= [ request.query_parameters["data.id"], params.dig(:data, :id) ]
+      .map(&:to_s).reject(&:blank?).flat_map { |id| [ id.downcase, id ] }.uniq
+  end
+
+  def reject_notification(reason)
+    Rails.logger.warn("Mercado Pago webhook rejected: #{reason} (data.id=#{params.dig(:data, :id)})")
+    head :unauthorized
   end
 
   def webhook_secret
