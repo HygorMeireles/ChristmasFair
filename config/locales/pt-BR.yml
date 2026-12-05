@@ -9,7 +9,7 @@ pt-BR:
   navigation:
     label: Navegação principal
     cashier: Caixa
-    fishing: Pescaria
+    fishing: Arremesso ao alvo
     financial: Financeiro
     settings: Configurar estoque
     customer_display: Tela do cliente
@@ -37,7 +37,7 @@ pt-BR:
     frozen_message: Estamos preparando o próximo pedido. A magia do Natal continua já já!
     showcase_eyebrow: Cardápio da feira
     showcase_title: Escolha o seu favorito
-    showcase_message: Brownie, chocolate quente e pescaria em uma experiência mágica de Natal.
+    showcase_message: Brownie, chocolate quente e Arremesso ao alvo em uma experiência mágica de Natal.
     showcase_stock: "Disponível: %{stock}"
     price_pending: A definir
     stock_pending: Estoque será configurado em breve
@@ -179,9 +179,9 @@ pt-BR:
     not_approved: O pagamento ainda não foi aprovado.
     wrong_amount: O valor confirmado pelo Mercado Pago é diferente do pedido.
   fishing_tickets:
-    page_title: Ingressos da pescaria — Christmas Fair
+    page_title: Ingressos do Arremesso ao alvo — Christmas Fair
     eyebrow: Controle de prêmios
-    title: Ingressos da pescaria
+    title: Ingressos do Arremesso ao alvo
     subtitle: Cada ingresso pago garante um prêmio e só pode ser utilizado uma vez.
     back_to_cashier: Voltar ao caixa
     summary: Resumo dos ingressos
