@@ -27,14 +27,14 @@ Ao confirmar um recebimento em dinheiro ou Pix, a venda é registrada e o estoqu
 
 ## Tecnologias
 
-- Ruby 3.4.1
+- Ruby 3.4.13
 - Rails 8.1
 - PostgreSQL 16+
 - Turbo, Stimulus, Solid Queue e Solid Cable
 
 ## Preparar o ambiente
 
-Pré-requisitos: Ruby 3.4.1, PostgreSQL 16+ e Bundler.
+Pré-requisitos: Ruby 3.4.13, PostgreSQL 16+ e Bundler.
 
 ```bash
 git clone https://github.com/HygorMeireles/ChristmasFair.git
