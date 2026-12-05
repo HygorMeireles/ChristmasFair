@@ -67,16 +67,52 @@ module MercadoPago
         expiration_time: "PT15M",
         config: { qr: { external_pos_id:, mode: "dynamic" } },
         transactions: { payments: [ { amount: } ] },
-        items: order.order_items.map do |item|
-          {
-            title: item.product_name_pt,
-            unit_price: money(item.unit_price_cents),
-            unit_measure: "unit",
-            external_code: item.product_code,
-            quantity: item.quantity
-          }
-        end
+        items: provider_items(order)
       }
+    end
+
+    # Mercado Pago rejects the order ("Invalid value for property") unless the
+    # items add up to total_amount, so promotions and manual discounts are
+    # spread over the lines before they are sent.
+    def provider_items(order)
+      items = order.order_items.sort_by(&:id)
+      line_totals = discounted_line_totals(items, order.total_cents)
+
+      items.zip(line_totals).filter_map do |item, line_total|
+        next unless line_total.positive?
+
+        quantity = item.quantity
+        if (line_total % quantity).zero?
+          provider_item(item, title: item.product_name_pt, unit_price_cents: line_total / quantity, quantity:)
+        else
+          provider_item(item, title: "#{quantity}x #{item.product_name_pt}", unit_price_cents: line_total, quantity: 1)
+        end
+      end
+    end
+
+    def provider_item(item, title:, unit_price_cents:, quantity:)
+      {
+        title:,
+        unit_price: money(unit_price_cents),
+        unit_measure: "unit",
+        external_code: item.product_code,
+        quantity:
+      }
+    end
+
+    def discounted_line_totals(items, total_cents)
+      subtotals = items.map(&:line_total_cents)
+      subtotal = subtotals.sum
+      discount = subtotal - total_cents.to_i
+      return subtotals unless discount.positive? && subtotal.positive?
+
+      shares = subtotals.map { |line| Rational(discount * line, subtotal) }
+      allocated = shares.map(&:floor)
+      leftover = discount - allocated.sum
+      shares.each_with_index.sort_by { |share, index| [ -(share - share.floor), index ] }
+        .first(leftover).each { |_share, index| allocated[index] += 1 }
+
+      subtotals.zip(allocated).map { |line, cut| line - cut }
     end
 
     def external_reference(order)
