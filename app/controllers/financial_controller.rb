@@ -31,7 +31,7 @@ class FinancialController < ApplicationController
     @gross_margin_cents = @costed_revenue_cents - @cost_of_goods_cents
     @uncosted_items_count = OrderItem.joins(:order).where(orders: { status: "paid" }, cost_complete: false).sum(:quantity)
     @sales_by_product = sales_by_product
-    @recent_orders = paid_orders.includes(:order_items).order(paid_at: :desc).limit(10)
+    @sales_history = Pagination.new(paid_orders.includes(:order_items).order(paid_at: :desc, id: :desc), page: params[:page])
     @expenses = Expense.includes(:receipt).recent_first
     @receipts = Receipt.includes(:expenses, file_attachment: :blob).recent_first
     @unattached_expenses = @expenses.select { |expense| expense.receipt_id.nil? }

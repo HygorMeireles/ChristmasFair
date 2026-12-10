@@ -67,14 +67,7 @@
     <% end %>
   </section>
 
-  <section class="finance-card recent-sales-card">
-    <div class="section-heading compact"><div><span class="eyebrow"><%= t("financial.history_eyebrow") %></span><h2><%= t("financial.recent_sales") %></h2></div></div>
-    <% if @recent_orders.empty? %><p class="finance-empty"><%= t("financial.no_sales") %></p><% else %>
-      <div class="finance-table-wrap"><table class="finance-table"><thead><tr><th><%= t("financial.order") %></th><th><%= t("financial.items") %></th><th><%= t("financial.payment") %></th><th><%= t("financial.total") %></th></tr></thead><tbody>
-        <% @recent_orders.each do |order| %><tr><td><strong>#<%= order.number %></strong><small><%= l(order.paid_at, format: :short) %></small><% if order.discount_reason.present? %><small><%= order.discount_reason %></small><% end %></td><td><%= order.order_items.sum(&:quantity) %></td><td><%= t("financial.payment_methods.#{order.payment_method}") %><% if order.provider_fee_cents.positive? %><small><%= t("financial.fee_line", fee: money(order.provider_fee_cents)) %></small><% end %></td><td><strong><%= money(order.net_total_cents) %></strong><% if order.promotion_discount_cents.positive? || order.manual_discount_cents.positive? %><small><%= t("financial.order_discount", amount: money(order.promotion_discount_cents + order.manual_discount_cents)) %></small><% elsif order.provider_fee_cents.positive? %><small><%= t("financial.net_value") %></small><% end %></td></tr><% end %>
-      </tbody></table></div>
-    <% end %>
-  </section>
+  <%= render "sales_history" %>
 </div>
 
 <details class="finance-card expense-management">

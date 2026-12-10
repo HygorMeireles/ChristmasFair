@@ -223,6 +223,11 @@ en:
     statuses:
       pending: Awaiting pickup
       redeemed: Delivered
+  pagination:
+    label: Pages
+    previous: Previous
+    next: Next
+    page: "Page %{number}"
   financial:
     page_title: Financial — Christmas Fair
     eyebrow: Fair management
@@ -286,7 +291,8 @@ en:
       other: "%{count} items sold"
     no_sales: No confirmed sales yet.
     history_eyebrow: History
-    recent_sales: Recent sales
+    sales_history: Sales history
+    sales_history_range: "Sales %{first}–%{last} of %{total}"
     order: Order
     items: Items
     payment: Payment

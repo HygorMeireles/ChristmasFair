@@ -230,6 +230,11 @@ pt-BR:
     statuses:
       pending: Aguardando retirada
       redeemed: Entregue
+  pagination:
+    label: Páginas
+    previous: Anterior
+    next: Próxima
+    page: "Página %{number}"
   financial:
     page_title: Financeiro — Christmas Fair
     eyebrow: Gestão da feira
@@ -293,7 +298,8 @@ pt-BR:
       other: "%{count} itens vendidos"
     no_sales: Nenhuma venda confirmada até agora.
     history_eyebrow: Histórico
-    recent_sales: Vendas recentes
+    sales_history: Histórico de vendas
+    sales_history_range: "Vendas %{first}–%{last} de %{total}"
     order: Pedido
     items: Itens
     payment: Pagamento

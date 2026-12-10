@@ -56,4 +56,52 @@ class FinancialControllerTest < ActionDispatch::IntegrationTest
     assert_select ".distribution-total", text: "R$6,00"
     assert_select ".distribution-list article:first-child", /Reembolso: R\$4,00/
   end
+
+  test "sales history lists every sale in pages of twenty" do
+    24.times { |index| create_sale("H#{index}", paid_at: (index + 1).hours.ago) } # mais a venda do setup: 25
+
+    get financial_url
+    assert_select "turbo-frame#sales-history .finance-table tbody tr", 20
+    assert_select ".sales-history-range", text: "Vendas 1–20 de 25"
+    assert_select ".sales-history-items", text: "2× Brownie"
+    assert_select ".pagination .current", text: "1"
+    assert_select ".pagination a[rel='next'][href=?]", financial_path(page: 2, locale: "pt-BR")
+    assert_select ".pagination a[rel='prev']", 0
+
+    get financial_url(page: 2)
+    assert_select ".finance-table tbody tr", 5
+    assert_select ".finance-table tbody tr:last-child strong", text: "#H23"
+    assert_select ".sales-history-range", text: "Vendas 21–25 de 25"
+    assert_select ".pagination a[rel='next']", 0
+  end
+
+  test "sales history ignores invalid pages and unpaid orders" do
+    21.times { |index| create_sale("P#{index}") }
+    create_sale("CANCELADO", status: "cancelled")
+
+    { "0" => "1", "-3" => "1", "abc" => "1", "999999999999" => "2" }.each do |page, shown|
+      get financial_url(page:)
+      assert_response :success
+      assert_select ".pagination .current", text: shown
+    end
+    get financial_url(page: { x: 1 })
+    assert_select ".sales-history-range", text: "Vendas 1–20 de 22"
+    assert_select ".finance-table", text: /CANCELADO/, count: 0
+  end
+
+  test "sales history has no page links when everything fits in one page" do
+    get financial_url
+
+    assert_select ".finance-table tbody tr", 1
+    assert_select ".pagination", 0
+  end
+
+  private
+
+  def create_sale(number, status: "paid", paid_at: Time.current)
+    Order.create!(
+      number:, status:, paid_at:, checkout_token: SecureRandom.uuid, payment_method: "cash",
+      total_cents: 500, amount_received_cents: 500, change_cents: 0
+    )
+  end
 end

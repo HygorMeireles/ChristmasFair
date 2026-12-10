@@ -1,0 +1,21 @@
+<%= turbo_frame_tag "sales-history", autoscroll: true, data: { autoscroll_block: "start", turbo_action: "advance" } do %>
+  <section class="finance-card sales-history-card">
+    <div class="section-heading compact">
+      <div><span class="eyebrow"><%= t("financial.history_eyebrow") %></span><h2><%= t("financial.sales_history") %></h2></div>
+      <% if @sales_history.total_count.positive? %><small class="sales-history-range"><%= t("financial.sales_history_range", first: @sales_history.first_position, last: @sales_history.last_position, total: @sales_history.total_count) %></small><% end %>
+    </div>
+    <% if @sales_history.total_count.zero? %><p class="finance-empty"><%= t("financial.no_sales") %></p><% else %>
+      <div class="finance-table-wrap"><table class="finance-table sales-history-table"><thead><tr><th><%= t("financial.order") %></th><th><%= t("financial.items") %></th><th><%= t("financial.payment") %></th><th><%= t("financial.total") %></th></tr></thead><tbody>
+        <% @sales_history.records.each do |order| %>
+          <tr>
+            <td><strong>#<%= order.number %></strong><small><%= l(order.paid_at, format: :short) %></small><% if order.discount_reason.present? %><small><%= order.discount_reason %></small><% end %></td>
+            <td class="sales-history-items"><%= order.order_items.sort_by(&:id).map { |item| "#{item.quantity}× #{current_locale == "en" ? item.product_name_en : item.product_name_pt}" }.join(", ") %></td>
+            <td><%= t("financial.payment_methods.#{order.payment_method}") %><% if order.provider_fee_cents.positive? %><small><%= t("financial.fee_line", fee: money(order.provider_fee_cents)) %></small><% end %></td>
+            <td><strong><%= money(order.net_total_cents) %></strong><% if order.promotion_discount_cents.positive? || order.manual_discount_cents.positive? %><small><%= t("financial.order_discount", amount: money(order.promotion_discount_cents + order.manual_discount_cents)) %></small><% elsif order.provider_fee_cents.positive? %><small><%= t("financial.net_value") %></small><% end %></td>
+          </tr>
+        <% end %>
+      </tbody></table></div>
+      <%= render "shared/pagination", pagination: @sales_history, path: ->(page) { financial_path(page:) } %>
+    <% end %>
+  </section>
+<% end %>
