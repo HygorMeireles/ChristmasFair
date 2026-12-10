@@ -696,6 +696,10 @@ main { width: min(1440px,calc(100% - 40px)); margin: 0 auto; padding: 28px 0 56p
   .ticket-state { grid-column: 1/-1; justify-content: space-between; }
   .financial-overview, .expense-management-grid, .financial-metrics { grid-template-columns: 1fr; }
   .finance-card { padding: 17px; }
+  .sales-history-table th, .sales-history-table td { padding-inline: 5px; }
+  .sales-history-table td { white-space: normal; }
+  .sales-history-table td > strong { white-space: nowrap; }
+  .sales-history-table .sales-history-items { min-width: 96px; }
   .expense-form { grid-template-columns: 1fr; }
   .expense-form .wide, .expense-form .button { grid-column: auto; }
   .expense-form .button { justify-self: stretch; }
