@@ -460,7 +460,7 @@ main { width: min(1440px,calc(100% - 40px)); margin: 0 auto; padding: 28px 0 56p
 .finance-table td { padding: 10px 8px; border-top: 1px solid #f0e6ef; white-space: nowrap; }
 .finance-table td:first-child { display: grid; gap: 2px; }
 .finance-table td small { color: var(--muted); font-size: 8px; }
-#sales-history { display: block; min-width: 0; scroll-margin-top: 70px; }
+#sales-history { display: block; min-width: 0; }
 .sales-history-range { color: var(--muted); font-size: 12px; font-weight: 700; }
 .sales-history-table { font-size: 13px; }
 .sales-history-table td:first-child { display: table-cell; }
