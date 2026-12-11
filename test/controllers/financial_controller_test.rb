@@ -40,12 +40,12 @@ class FinancialControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select ".financial-overview article", 5
-    assert_select ".financial-metrics article", 7
+    assert_select ".financial-metrics article", 6
     assert_select ".financial-metrics strong", text: "R$10,00"
     assert_select ".financial-overview strong", text: "R$4,00"
     assert_select ".financial-overview strong", text: "R$6,00"
     assert_select ".financial-metrics strong", text: "R$2,00"
-    assert_select ".financial-metrics strong", text: "R$9,20"
+    assert_select ".financial-metrics", text: /Margem bruta/, count: 0
     assert_select ".performance-list", /2 itens vendidos/
     assert_select ".finance-table tbody tr", 1
     assert_select ".expense-list article", 2
@@ -55,6 +55,24 @@ class FinancialControllerTest < ActionDispatch::IntegrationTest
     assert_select ".distribution-list article", 7
     assert_select ".distribution-total", text: "R$6,00"
     assert_select ".distribution-list article:first-child", /Reembolso: R\$4,00/
+  end
+
+  test "sales by product add up to gross sales after discounts" do
+    Checkout::CompleteCashSale.call(
+      quantities: { brownie: 1, fishing: 1 },
+      amount_received_brl: "10.00",
+      final_total_brl: "10.00",
+      discount_reason: "Cortesia",
+      checkout_token: SecureRandom.uuid
+    )
+    order = Order.order(:id).last
+    gross = Order.where(status: "paid").sum(:total_cents)
+    assert order.manual_discount_cents.positive?
+
+    get financial_url
+
+    shown = css_select(".performance-list b").sum { |node| node.text.delete("^0-9").to_i }
+    assert_equal gross, shown
   end
 
   test "sales history lists every sale in pages of twenty" do

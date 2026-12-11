@@ -25,12 +25,8 @@ class FinancialController < ApplicationController
       profit_cents: @overall_balance_cents,
       reimbursements_by_member: @reimbursements_by_member
     )
-    costed_items = OrderItem.joins(:order).where(orders: { status: "paid" }, cost_complete: true)
-    @costed_revenue_cents = costed_items.sum(:line_total_cents)
-    @cost_of_goods_cents = costed_items.sum(:cost_cents)
-    @gross_margin_cents = @costed_revenue_cents - @cost_of_goods_cents
-    @uncosted_items_count = OrderItem.joins(:order).where(orders: { status: "paid" }, cost_complete: false).sum(:quantity)
-    @sales_by_product = sales_by_product
+    item_revenue = paid_orders.includes(:order_items).map { |order| Financial::ItemRevenue.call(order) }.reduce({}, :merge)
+    @sales_by_product = sales_by_product(item_revenue)
     @sales_history = Pagination.new(paid_orders.includes(:order_items).order(paid_at: :desc, id: :desc), page: params[:page])
     @expenses = Expense.includes(:receipt).recent_first
     @receipts = Receipt.includes(:expenses, file_attachment: :blob).recent_first
@@ -41,15 +37,13 @@ class FinancialController < ApplicationController
 
   private
 
-  def sales_by_product
-    totals = OrderItem.joins(:order)
-      .where(orders: { status: "paid" })
-      .group(:product_code)
-      .pluck(:product_code, Arel.sql("SUM(quantity)"), Arel.sql("SUM(line_total_cents)"))
-
-    products = Product.where(code: totals.map(&:first)).index_by(&:code)
-    totals.map do |code, quantity, revenue_cents|
-      { code:, quantity:, revenue_cents:, product: products[code] }
+  # Usa o valor realmente pago por item, com promoções e descontos manuais já
+  # rateados, para que a soma por produto bata com as vendas brutas.
+  def sales_by_product(item_revenue)
+    products = Product.display_order.index_by(&:code)
+    items = OrderItem.where(id: item_revenue.keys).group_by(&:product_code)
+    items.sort_by { |code, _| products.keys.index(code) || products.size }.map do |code, sold|
+      { code:, quantity: sold.sum(&:quantity), revenue_cents: item_revenue.values_at(*sold.map(&:id)).sum, product: products[code] }
     end
   end
 end

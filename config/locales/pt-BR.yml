@@ -262,15 +262,13 @@ pt-BR:
     overall_balance_note: Pix, cartões e dinheiro líquidos menos despesas pagas
     pending_summary: "Pendentes: %{amount}"
     show_details: Ver composição dos valores
-    show_details_note: Vendas brutas, taxas, pendências e margem
+    show_details_note: Vendas brutas, taxas, pendências e descontos
     manage_expenses: Gerenciar despesas
     expense_summary: "Pagas: %{paid} · Pendentes: %{pending}"
     pending_expenses: Despesas pendentes
     pending_expenses_note: Ainda não descontadas do saldo de caixa
     discounts_granted: Descontos concedidos
     discounts_note: "Promoções: %{promotions} · manuais: %{manual}"
-    known_margin: Margem bruta apurada
-    known_margin_note: "Receita com custo: %{revenue} · custo vendido: %{cost} · itens sem custo: %{count}"
     expenses_eyebrow: Controle de gastos
     new_expense: Nova despesa
     description: Descrição

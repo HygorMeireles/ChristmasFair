@@ -22,7 +22,6 @@
     <article><span><%= t("financial.cash_sales") %></span><strong><%= money(@cash_sales_cents) %></strong></article>
     <article><span><%= t("financial.pending_expenses") %></span><strong><%= money(@pending_expenses_cents) %></strong></article>
     <article><span><%= t("financial.discounts_granted") %></span><strong><%= money(@total_discounts_cents) %></strong><small><%= t("financial.discounts_note", promotions: money(@promotion_discounts_cents), manual: money(@manual_discounts_cents)) %></small></article>
-    <article class="margin-metric"><span><%= t("financial.known_margin") %></span><strong><%= money(@gross_margin_cents) %></strong><small><%= t("financial.known_margin_note", revenue: money(@costed_revenue_cents), cost: money(@cost_of_goods_cents), count: @uncosted_items_count) %></small></article>
   </div>
 </details>
 

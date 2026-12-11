@@ -425,7 +425,6 @@ main { width: min(1440px,calc(100% - 40px)); margin: 0 auto; padding: 28px 0 56p
 .financial-metrics article:nth-child(2) { border-top-color: var(--wine); }
 .financial-metrics article.positive { border-top-color: var(--green); }
 .financial-metrics article.negative { border-top-color: var(--red); }
-.financial-metrics article.margin-metric { border-top-color: var(--gold); }
 .financial-metrics span { color: var(--muted); font-size: 9px; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
 .financial-metrics strong { overflow: hidden; color: var(--purple-deep); font-family: Georgia,serif; font-size: clamp(22px,2vw,31px); text-overflow: ellipsis; }
 .financial-metrics .negative strong { color: var(--wine); }

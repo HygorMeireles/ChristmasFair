@@ -255,15 +255,13 @@ en:
     overall_balance_note: Net Pix, cards and cash minus paid expenses
     pending_summary: "Pending: %{amount}"
     show_details: View value breakdown
-    show_details_note: Gross sales, fees, pending expenses and margin
+    show_details_note: Gross sales, fees, pending expenses and discounts
     manage_expenses: Manage expenses
     expense_summary: "Paid: %{paid} · Pending: %{pending}"
     pending_expenses: Pending expenses
     pending_expenses_note: Not deducted from cash balance yet
     discounts_granted: Discounts granted
     discounts_note: "Promotions: %{promotions} · manual: %{manual}"
-    known_margin: Calculated gross margin
-    known_margin_note: "Costed revenue: %{revenue} · sold cost: %{cost} · uncosted items: %{count}"
     expenses_eyebrow: Expense control
     new_expense: New expense
     description: Description
